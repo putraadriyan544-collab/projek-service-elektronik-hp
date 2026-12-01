@@ -23,10 +23,15 @@ class PersetujuanController extends Controller
     {
         Gate::authorize('view', $servis);
 
-        $servis->load(['tipeHp.merk.platform', 'parts']);
+        $servis->load([
+            'tipeHp.merk.platform',
+            'parts',
+            'pengajuanPartTambahans' => fn ($q) => $q->with('parts.sparepart')->latest(),
+        ]);
 
         return view('pelanggan.servis.persetujuan', [
             'servis' => $servis,
+            'pengajuanAktif' => $servis->pengajuanPartTambahans->first(),
         ]);
     }
 

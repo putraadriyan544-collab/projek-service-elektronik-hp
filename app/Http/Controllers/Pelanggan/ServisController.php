@@ -53,4 +53,15 @@ class ServisController extends Controller
             'servis' => $servis,
         ]);
     }
+
+    public function showPerbaikanQc(Servis $servis): View
+    {
+        Gate::authorize('view', $servis);
+
+        $servis->load(['tipeHp.merk.platform', 'parts.sparepart', 'pembayarans']);
+
+        return view('pelanggan.servis.perbaikan-qc', [
+            'servis' => $servis,
+        ]);
+    }
 }

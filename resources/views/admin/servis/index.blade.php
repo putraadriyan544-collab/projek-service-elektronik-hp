@@ -52,8 +52,13 @@
                                     <a href="{{ route('admin.servis.diagnosa', $servis) }}" class="text-xs font-semibold text-on-surface-variant hover:underline">Diagnosa</a>
                                 @elseif ($servis->tahap === \App\Enums\TahapServis::Persetujuan)
                                     <a href="{{ route('admin.servis.persetujuan', $servis) }}" class="text-xs font-semibold text-warning hover:underline">Persetujuan</a>
+                                @elseif (in_array($servis->tahap, [\App\Enums\TahapServis::Perbaikan, \App\Enums\TahapServis::Qc], true))
+                                    <a href="{{ route('admin.servis.perbaikan-qc', $servis) }}" class="text-xs font-semibold text-info hover:underline">Perbaikan & QC</a>
                                 @elseif ($servis->tahap === \App\Enums\TahapServis::Batal)
                                     <a href="{{ route('admin.servis.batal', $servis) }}" class="text-xs font-semibold text-error hover:underline">Struk Batal</a>
+                                @endif
+                                @if ($servis->sedang_part_tambahan)
+                                    <a href="{{ route('admin.servis.part-tambahan', $servis) }}" class="text-xs font-semibold text-warning hover:underline">Part Tambahan</a>
                                 @endif
                             </td>
                         </tr>

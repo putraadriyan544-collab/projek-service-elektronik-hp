@@ -28,6 +28,12 @@
                             Lihat Persetujuan
                         </a>
                     </div>
+                @elseif (in_array($item->tahap, [\App\Enums\TahapServis::Perbaikan, \App\Enums\TahapServis::Qc], true))
+                    <div class="flex justify-end">
+                        <a href="{{ route('teknisi.servis.perbaikan', $item) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container">
+                            Perbaikan & Kerusakan
+                        </a>
+                    </div>
                 @endif
             </article>
         @empty

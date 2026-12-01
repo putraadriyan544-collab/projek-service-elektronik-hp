@@ -87,7 +87,7 @@
                             <td class="py-3 pr-3 font-mono font-semibold">SRV-2026-0042</td>
                             <td class="py-3 pr-3">Samsung Galaxy A54 5G • Andi Pratama</td>
                             <td class="py-3 pr-3"><x-status-badge variant="info" icon="build" label="Perbaikan" /></td>
-                            <td class="py-3"><a href="{{ route('admin.servis.perbaikan-qc') }}" class="text-xs font-semibold text-primary hover:underline">Cek Stok/Label</a></td>
+                            <td class="py-3"><a href="{{ route('admin.servis.index', ['tahap' => 'perbaikan']) }}" class="text-xs font-semibold text-primary hover:underline">Cek Stok/Label</a></td>
                         </tr>
                         <tr>
                             <td class="py-3 pr-3 font-mono font-semibold">SRV-2026-0052</td>

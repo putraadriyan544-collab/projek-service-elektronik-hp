@@ -62,8 +62,16 @@
     >
         @csrf
 
+        @if ($servis->sedang_part_tambahan)
+            <div class="rounded-lg border border-warning/30 bg-warning-container px-4 py-3 text-xs text-on-warning-container">
+                <strong>Mode Diagnosa Part Tambahan:</strong> Isi hanya sparepart tambahan yang diperlukan. Persetujuan awal, DP, biaya diagnosa awal, dan garansi awal tetap dipertahankan.
+            </div>
+        @endif
+
         <div class="flex items-center justify-between">
-            <h2 class="text-base font-semibold text-on-surface">Form Hasil Diagnosa (Wajib Minimal 1 Sparepart)</h2>
+            <h2 class="text-base font-semibold text-on-surface">
+                {{ $servis->sedang_part_tambahan ? 'Form Diagnosa Part Tambahan (Wajib Minimal 1 Sparepart)' : 'Form Hasil Diagnosa (Wajib Minimal 1 Sparepart)' }}
+            </h2>
             <button
                 type="button"
                 @click="rows.push({ sparepart_id: '', jumlah: 1 })"
@@ -115,45 +123,47 @@
             <input id="fotos" name="fotos[]" type="file" multiple accept="image/*" class="mt-1 block w-full text-sm text-on-surface-variant">
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="space-y-2">
-                <label class="block text-xs font-semibold text-on-surface">DP Wajib?</label>
-                <div class="flex gap-4 text-sm">
-                    <label class="inline-flex items-center gap-2"><input type="radio" name="wajib_dp" value="1" x-model="wajibDp"> Ya</label>
-                    <label class="inline-flex items-center gap-2"><input type="radio" name="wajib_dp" value="0" x-model="wajibDp"> Tidak</label>
+        @unless ($servis->sedang_part_tambahan)
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-on-surface">DP Wajib?</label>
+                    <div class="flex gap-4 text-sm">
+                        <label class="inline-flex items-center gap-2"><input type="radio" name="wajib_dp" value="1" x-model="wajibDp"> Ya</label>
+                        <label class="inline-flex items-center gap-2"><input type="radio" name="wajib_dp" value="0" x-model="wajibDp"> Tidak</label>
+                    </div>
+                    <div x-show="wajibDp === '1'">
+                        <label for="nominal_dp" class="block text-xs font-semibold text-on-surface">Nominal DP (Rp)</label>
+                        <input id="nominal_dp" name="nominal_dp" type="number" min="1" value="{{ old('nominal_dp') }}" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                    </div>
                 </div>
-                <div x-show="wajibDp === '1'">
-                    <label for="nominal_dp" class="block text-xs font-semibold text-on-surface">Nominal DP (Rp)</label>
-                    <input id="nominal_dp" name="nominal_dp" type="number" min="1" value="{{ old('nominal_dp') }}" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-on-surface">Ada Biaya Diagnosa (jika batal)?</label>
+                    <div class="flex gap-4 text-sm">
+                        <label class="inline-flex items-center gap-2"><input type="radio" name="ada_biaya_diagnosa" value="1" x-model="adaBiayaDiagnosa"> Ya</label>
+                        <label class="inline-flex items-center gap-2"><input type="radio" name="ada_biaya_diagnosa" value="0" x-model="adaBiayaDiagnosa"> Tidak</label>
+                    </div>
+                    <div x-show="adaBiayaDiagnosa === '1'">
+                        <label for="biaya_diagnosa" class="block text-xs font-semibold text-on-surface">Nominal Biaya Diagnosa (Rp)</label>
+                        <input id="biaya_diagnosa" name="biaya_diagnosa" type="number" min="1" value="{{ old('biaya_diagnosa') }}" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                    </div>
                 </div>
             </div>
 
-            <div class="space-y-2">
-                <label class="block text-xs font-semibold text-on-surface">Ada Biaya Diagnosa (jika batal)?</label>
-                <div class="flex gap-4 text-sm">
-                    <label class="inline-flex items-center gap-2"><input type="radio" name="ada_biaya_diagnosa" value="1" x-model="adaBiayaDiagnosa"> Ya</label>
-                    <label class="inline-flex items-center gap-2"><input type="radio" name="ada_biaya_diagnosa" value="0" x-model="adaBiayaDiagnosa"> Tidak</label>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="garansi_nilai" class="block text-xs font-semibold text-on-surface">Masa Garansi</label>
+                    <input id="garansi_nilai" name="garansi_nilai" type="number" min="0" value="{{ old('garansi_nilai', 30) }}" required class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
                 </div>
-                <div x-show="adaBiayaDiagnosa === '1'">
-                    <label for="biaya_diagnosa" class="block text-xs font-semibold text-on-surface">Nominal Biaya Diagnosa (Rp)</label>
-                    <input id="biaya_diagnosa" name="biaya_diagnosa" type="number" min="1" value="{{ old('biaya_diagnosa') }}" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                <div>
+                    <label for="garansi_satuan" class="block text-xs font-semibold text-on-surface">Satuan Garansi</label>
+                    <select id="garansi_satuan" name="garansi_satuan" required class="mt-1 block w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm">
+                        <option value="hari" @selected(old('garansi_satuan') === 'hari')>Hari</option>
+                        <option value="bulan" @selected(old('garansi_satuan') === 'bulan')>Bulan</option>
+                    </select>
                 </div>
             </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-                <label for="garansi_nilai" class="block text-xs font-semibold text-on-surface">Masa Garansi</label>
-                <input id="garansi_nilai" name="garansi_nilai" type="number" min="0" value="{{ old('garansi_nilai', 30) }}" required class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
-            </div>
-            <div>
-                <label for="garansi_satuan" class="block text-xs font-semibold text-on-surface">Satuan Garansi</label>
-                <select id="garansi_satuan" name="garansi_satuan" required class="mt-1 block w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm">
-                    <option value="hari" @selected(old('garansi_satuan') === 'hari')>Hari</option>
-                    <option value="bulan" @selected(old('garansi_satuan') === 'bulan')>Bulan</option>
-                </select>
-            </div>
-        </div>
+        @endunless
 
         <div class="flex justify-end">
             <button type="submit" class="px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container">

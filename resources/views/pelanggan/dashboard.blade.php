@@ -26,6 +26,10 @@
                         <div class="flex justify-end">
                             <a href="{{ route('pelanggan.servis.persetujuan', $servis) }}" class="text-xs font-semibold text-primary hover:underline">Tinjau & Putuskan</a>
                         </div>
+                    @elseif (in_array($servis->tahap, [\App\Enums\TahapServis::Perbaikan, \App\Enums\TahapServis::Qc], true))
+                        <div class="flex justify-end">
+                            <a href="{{ route('pelanggan.servis.perbaikan-qc', $servis) }}" class="text-xs font-semibold text-primary hover:underline">Lihat Progress</a>
+                        </div>
                     @endif
                 </article>
             @empty

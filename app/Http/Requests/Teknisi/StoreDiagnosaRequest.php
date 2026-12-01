@@ -24,6 +24,10 @@ class StoreDiagnosaRequest extends FormRequest
      */
     public function rules(): array
     {
+        /** @var Servis|null $servis */
+        $servis = $this->route('servis');
+        $isTambahan = $servis?->sedang_part_tambahan ?? false;
+
         return [
             'parts' => ['required', 'array', 'min:1'],
             'parts.*.sparepart_id' => ['required', 'integer', 'distinct', 'exists:spareparts,id'],
@@ -31,12 +35,12 @@ class StoreDiagnosaRequest extends FormRequest
             'deskripsi_diagnosa' => ['required', 'string'],
             'fotos' => ['nullable', 'array', 'max:5'],
             'fotos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'wajib_dp' => ['required', 'boolean'],
+            'wajib_dp' => [$isTambahan ? 'nullable' : 'required', 'boolean'],
             'nominal_dp' => ['nullable', 'integer', 'min:0'],
-            'ada_biaya_diagnosa' => ['required', 'boolean'],
+            'ada_biaya_diagnosa' => [$isTambahan ? 'nullable' : 'required', 'boolean'],
             'biaya_diagnosa' => ['nullable', 'integer', 'min:0'],
-            'garansi_nilai' => ['required', 'integer', 'min:0'],
-            'garansi_satuan' => ['required', Rule::in(['hari', 'bulan'])],
+            'garansi_nilai' => [$isTambahan ? 'nullable' : 'required', 'integer', 'min:0'],
+            'garansi_satuan' => [$isTambahan ? 'nullable' : 'required', Rule::in(['hari', 'bulan'])],
         ];
     }
 
@@ -46,7 +50,7 @@ class StoreDiagnosaRequest extends FormRequest
             function (Validator $validator): void {
                 /** @var Servis|null $servis */
                 $servis = $this->route('servis');
-                if ($servis === null) {
+                if ($servis === null || $servis->sedang_part_tambahan) {
                     return;
                 }
 

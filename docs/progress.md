@@ -12,7 +12,7 @@
 | Tahap 7 | Penerimaan, struk, tracking | Selesai |
 | Tahap 8 | Diagnosa | Selesai |
 | Tahap 9 | Persetujuan, DP, stok, batal | Selesai |
-| Tahap 10 | Perbaikan dan kerusakan | Belum |
+| Tahap 10 | Perbaikan dan kerusakan | Selesai |
 | Tahap 11 | QC, penyerahan, pembayaran | Belum |
 | Tahap 12 | Keuangan dan laporan | Belum |
 | Tahap 13 | REST API | Belum |

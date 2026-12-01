@@ -20,7 +20,7 @@ class TeknisiViewsPreviewTest extends TestCase
             '/teknisi/dashboard',
             "/teknisi/servis/{$servis->id}/diagnosa",
             "/teknisi/servis/{$servis->id}/persetujuan",
-            '/teknisi/servis/perbaikan',
+            "/teknisi/servis/{$servis->id}/perbaikan",
             '/teknisi/servis/qc-penyerahan',
             '/teknisi/laporan',
         ];
@@ -40,7 +40,7 @@ class TeknisiViewsPreviewTest extends TestCase
             '/teknisi/dashboard',
             "/teknisi/servis/{$servis->id}/diagnosa",
             "/teknisi/servis/{$servis->id}/persetujuan",
-            '/teknisi/servis/perbaikan',
+            "/teknisi/servis/{$servis->id}/perbaikan",
             '/teknisi/servis/qc-penyerahan',
             '/teknisi/laporan',
         ];
