@@ -6,6 +6,7 @@
 | Tahap 2 | Manajemen Akun (Admin, Teknisi + Jabatan Junior/Senior/Master, Pelanggan) & Pengaturan Persentase (Jasa, Komisi, Label KR/KB/KK) | Belum |
 | Tahap 3 | Master Kategori HP (Platform, Merk + Nonaktif, Tipe) & Stok Sparepart | Belum |
 | Tahap 4 | Halaman Guest Tracking Cepat & Penerimaan Servis + Cetak Struk Awal | Belum |
+| Tahap 4B | Lanjutan Penerimaan & Struk Awal | Belum |
 | Tahap 5 | Proses Diagnosa (Teknisi) & Hapus Struk Soft Delete (Admin) | Belum |
 | Tahap 6 | Persetujuan (Admin & Pelanggan, Diwakilkan Admin), Pembayaran DP, Pengeluaran Stok, & Pembatalan di Persetujuan + Struk Batal | Belum |
 | Tahap 7 | Proses Perbaikan (Teknisi), Laporan Kerusakan + Label KR/KB/KK, & Penggantian Part Rusak | Belum |

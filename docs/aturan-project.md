@@ -30,12 +30,23 @@ Project: **HidayahService** (website manajemen servis HP) menggunakan **Laravel 
 - Model: relasi, `fillable`, `casts` (termasuk Enum), dan `SoftDeletes` jika diperlukan. Tabel pivot dan tabel bawaan paket tidak perlu model buatan sendiri jika tidak dibutuhkan.
 - Factory: untuk model yang dipakai di test atau data contoh, dengan relasi yang valid dan state sesuai kebutuhan (misalnya role atau tahap servis).
 - Seeder: pisahkan data wajib (role, permission, admin awal, pengaturan awal) dari data demo. Seeder data wajib aman dijalankan berulang dan tidak menimpa pengaturan yang sudah diubah. Data demo hanya untuk lokal/testing, tidak dipanggil otomatis di produksi.
-- Nilai awal persentase yang belum saya pastikan harus ditanyakan.
+- Nilai awal persentase: jasa `35%`; komisi teknisi `75%`, layanan `25%`; pembagian beban kerusakan teknisi/layanan: `KR` `20%`/`80%`, `KB` `50%`/`50%`, `KK` `0%`/`100%`. Nilai ini bisa diubah Admin dan hanya berlaku untuk servis baru.
 - Jalankan migration atau seeder pada database lokal hanya setelah saya setujui rencananya.
 
 ## INTEGRITAS DATA
 - Harga, total, komisi, tahap, dan pemilik data ditentukan server.
-- Uang disimpan sebagai integer rupiah. Tanyakan aturan pembulatan sebelum menghitung persentase.
+- Uang disimpan sebagai integer rupiah. Bulatkan ke rupiah terdekat (0,5 ke atas) dengan perhitungan integer. Hitung bagian teknisi dulu; bagian layanan = total dikurangi bagian teknisi.
 - Harga dan persentase disalin ke data servis. Pengaturan baru hanya berlaku untuk servis baru.
 - Stok, pembayaran, persetujuan, dan ganti tahap memakai `DB::transaction`, `lockForUpdate`, cek ulang syarat, dan cegah klik dobel.
 - Data yang tidak boleh dilihat suatu peran tidak dikirim ke view atau API.
+
+## KEPUTUSAN TERKONFIRMASI
+- **Login:** Semua peran login dengan `email` dan `password`; tanpa `username`. `email` wajib dan unik.
+- **Register Publik:** Khusus `pelanggan` (nama, email, password, konfirmasi password, nomor WhatsApp). Role `pelanggan` ditentukan server dan diberi throttle. Disiapkan di Tahap 2, dibuka di Tahap 3.
+- **Nomor WhatsApp & Pembuatan Akun:** Nomor WhatsApp WAJIB untuk akun `pelanggan`, baik daftar sendiri maupun dibuat Admin. Akun `teknisi` dibuat oleh Admin.
+- **Verifikasi & Reset Password:** Tanpa verifikasi email, tidak harus Gmail, dan bukan login Google. Reset password lewat email dimatikan; Admin memberi password sementara.
+- **Wajib Ganti Password:** Hanya password sementara buatan Admin (dan admin awal) yang wajib diganti saat login pertama.
+- **Jadwal Paket:** Jangan pasang paket di Tahap 1. Laravel Breeze dipasang di Tahap 2; Spatie Laravel Permission dipasang di Tahap 3.
+- **Tailwind & Vite:** Targetkan tetap Tailwind v4 dan Vite 8; jelaskan risikonya di rencana Tahap 2. Jangan ubah versi tanpa izin.
+- **Tampilan & Font:** Font mengikuti `stitch-design/servishp_sistem_desain.md` (`Inter` dan `JetBrains Mono`). Jika desain Register belum ada, ikuti gaya Login dengan mengganti isian username menjadi email.
+- **Alur Tambahan:** Foto kondisi awal oleh Admin bersifat opsional. Part tambahan diajukan oleh Teknisi: kembali ke Diagnosa lalu Persetujuan, dengan mengikuti pengecualian di `docs/alur-bisnis.md`.

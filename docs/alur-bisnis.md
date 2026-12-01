@@ -17,6 +17,16 @@ Level teknisi diatur di manajemen akun. Admin bebas memilih teknisi sesuai kasus
 - **Tambah pelanggan baru:** bisa dari menu Manajemen Akun atau saat penerimaan servis. Pelanggan yang sudah punya akun cukup dipilih.
 - **Tambah teknisi baru:** admin memilih jabatan Teknisi Junior, Teknisi Senior, atau Teknisi Master.
 
+### Register dan login
+
+- Semua peran masuk dengan **email dan password**. Username tidak dipakai.
+- Register publik hanya untuk pelanggan: nama, email, password, konfirmasi password, dan nomor WhatsApp (wajib). Nomor WhatsApp juga wajib saat admin membuat akun pelanggan. Pendaftar otomatis menjadi **pelanggan** tanpa pilihan role. Percobaan pendaftaran dibatasi.
+- Teknisi dibuat oleh admin. Admin tetap bisa membuat akun pelanggan, termasuk saat penerimaan; tanyakan dulu apakah pelanggan sudah punya akun.
+- Email tidak diverifikasi. Sistem memeriksa format dan memastikan belum terpakai, tidak harus Gmail. Ini bukan login dengan Google.
+- Pendaftar publik tidak wajib ganti password. Password sementara buatan admin wajib diganti.
+- Reset password lewat email dimatikan; admin memberi password sementara.
+- Mendaftar tidak otomatis membuat servis.
+
 ### Merk HP
 
 Merk HP bisa dinonaktifkan oleh admin.
@@ -37,8 +47,8 @@ Part tambahan mengembalikan servis ke Diagnosa. Pembatalan khusus saat Perbaikan
 
 1. Admin mengecek Platform (Android/iOS) → Merk → Tipe. HP boleh ditolak jika tipe tidak terdaftar atau sparepart tidak tersedia.
 2. Admin memilih akun pelanggan, atau membuatnya jika belum ada.
-3. Admin mengisi keluhan, deskripsi dan kondisi HP, teknisi, catatan untuk teknisi, kategori ringan/berat, tanggal estimasi diagnosa dan perbaikan, serta estimasi nominal (teks).
-4. Admin mencetak struk awal: username, password, kode service, kategori, dan semua estimasi. Kertasnya diberikan ke pelanggan. Di website, hanya admin yang bisa membuka dan mencetak struk ini. Pelanggan boleh melihat tanggal estimasi.
+3. Admin mengisi keluhan, deskripsi dan kondisi HP, teknisi, catatan untuk teknisi, kategori ringan/berat, tanggal estimasi diagnosa dan perbaikan, serta estimasi nominal (teks). Foto kondisi awal boleh diunggah (opsional) dan bisa dilihat teknisi.
+4. Admin mencetak struk awal: email, password sementara (hanya akun baru buatan admin; akun lain cukup email), kode service, kategori, dan semua estimasi. Kertasnya diberikan ke pelanggan. Di website, hanya admin yang bisa membuka dan mencetak struk ini. Pelanggan boleh melihat tanggal estimasi.
 
 ### 2. Proses Diagnosa
 
