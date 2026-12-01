@@ -5,12 +5,16 @@ namespace App\Http\Controllers\Pelanggan;
 use App\Enums\TahapServis;
 use App\Http\Controllers\Controller;
 use App\Models\Servis;
+use App\Services\PenyerahanServisService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ServisController extends Controller
 {
+    public function __construct(
+        private readonly PenyerahanServisService $penyerahanServisService,
+    ) {}
     public function index(Request $request): View
     {
         $baseQuery = Servis::query()
@@ -62,6 +66,22 @@ class ServisController extends Controller
 
         return view('pelanggan.servis.perbaikan-qc', [
             'servis' => $servis,
+        ]);
+    }
+
+    public function showPenyerahan(Servis $servis): View
+    {
+        Gate::authorize('view', $servis);
+
+        $servis->load([
+            'tipeHp.merk.platform',
+            'parts' => fn ($q) => $q->where('status_persetujuan', 'disetujui'),
+            'pembayarans',
+        ]);
+
+        return view('pelanggan.servis.penyerahan', [
+            'servis' => $servis,
+            'ringkasan' => $this->penyerahanServisService->hitungRingkasanTagihan($servis),
         ]);
     }
 }

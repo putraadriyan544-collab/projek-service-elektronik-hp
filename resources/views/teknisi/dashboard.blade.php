@@ -28,10 +28,16 @@
                             Lihat Persetujuan
                         </a>
                     </div>
-                @elseif (in_array($item->tahap, [\App\Enums\TahapServis::Perbaikan, \App\Enums\TahapServis::Qc], true))
+                @elseif ($item->tahap === \App\Enums\TahapServis::Perbaikan)
                     <div class="flex justify-end">
                         <a href="{{ route('teknisi.servis.perbaikan', $item) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container">
                             Perbaikan & Kerusakan
+                        </a>
+                    </div>
+                @elseif (in_array($item->tahap, [\App\Enums\TahapServis::Qc, \App\Enums\TahapServis::Penyerahan, \App\Enums\TahapServis::Selesai], true))
+                    <div class="flex justify-end">
+                        <a href="{{ route('teknisi.servis.qc-penyerahan', $item) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-low">
+                            QC &amp; Penyerahan
                         </a>
                     </div>
                 @endif

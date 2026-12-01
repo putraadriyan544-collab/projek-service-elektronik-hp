@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\MerkController;
 use App\Http\Controllers\Admin\MulaiPerbaikanController;
 use App\Http\Controllers\Admin\PartTambahanController as AdminPartTambahanController;
 use App\Http\Controllers\Admin\PengaturanPersentaseController;
+use App\Http\Controllers\Admin\PenyerahanController as AdminPenyerahanController;
 use App\Http\Controllers\Admin\PerbaikanQcController as AdminPerbaikanQcController;
 use App\Http\Controllers\Admin\PersetujuanController as AdminPersetujuanController;
 use App\Http\Controllers\Admin\ResetPasswordPelangganController;
@@ -39,6 +40,7 @@ use App\Http\Controllers\Teknisi\LaporanKerusakanController;
 use App\Http\Controllers\Teknisi\PartTambahanController as TeknisiPartTambahanController;
 use App\Http\Controllers\Teknisi\PerbaikanController as TeknisiPerbaikanController;
 use App\Http\Controllers\Teknisi\PersetujuanController as TeknisiPersetujuanController;
+use App\Http\Controllers\Teknisi\QcController as TeknisiQcController;
 use App\Http\Controllers\Teknisi\TugasController;
 use App\Http\Controllers\TrackingController;
 use Illuminate\Support\Facades\Route;
@@ -86,7 +88,9 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
             Route::post('/{servis}/kerusakan/{laporan}/label', LabelKerusakanController::class)->name('kerusakan.label');
             Route::post('/{servis}/kerusakan/{laporan}/stok-pengganti', StokPenggantiController::class)->name('kerusakan.stok-pengganti');
 
-            Route::get('/penyerahan', fn () => view('admin.servis.penyerahan'))->name('penyerahan');
+            Route::get('/{servis}/penyerahan', [AdminPenyerahanController::class, 'show'])->name('penyerahan');
+            Route::post('/{servis}/penyerahan/pelunasan', [AdminPenyerahanController::class, 'pelunasan'])->name('penyerahan.pelunasan');
+            Route::post('/{servis}/penyerahan/selesai', [AdminPenyerahanController::class, 'selesai'])->name('penyerahan.selesai');
             Route::get('/{servis}/batal', [ServisBatalController::class, 'show'])->name('batal');
             Route::post('/{servis}/batal/bayar-diagnosa', [ServisBatalController::class, 'bayarDiagnosa'])->name('batal.bayar-diagnosa');
         });
@@ -117,7 +121,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::post('/servis/{servis}/perbaikan/kerusakan', [LaporanKerusakanController::class, 'store'])->name('servis.perbaikan.kerusakan.store');
         Route::post('/servis/{servis}/perbaikan/part-tambahan', [TeknisiPartTambahanController::class, 'store'])->name('servis.perbaikan.part-tambahan.store');
         Route::post('/servis/{servis}/perbaikan/kirim-qc', KirimQcController::class)->name('servis.perbaikan.kirim-qc');
-        Route::get('/servis/qc-penyerahan', fn () => view('teknisi.servis.qc-penyerahan'))->name('servis.qc-penyerahan');
+        Route::get('/servis/{servis}/qc-penyerahan', [TeknisiQcController::class, 'show'])->name('servis.qc-penyerahan');
+        Route::post('/servis/{servis}/qc', [TeknisiQcController::class, 'store'])->name('servis.qc.store');
         Route::get('/laporan', fn () => view('teknisi.laporan.index'))->name('laporan.index');
     });
 
@@ -128,7 +133,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::post('/servis/{servis}/persetujuan', [PelangganPersetujuanController::class, 'store'])->name('servis.persetujuan.store');
         Route::post('/servis/{servis}/part-tambahan/{pengajuan}/keputusan', [PelangganPartTambahanController::class, 'keputusan'])->name('servis.part-tambahan.keputusan');
         Route::get('/servis/{servis}/perbaikan-qc', [PelangganServisController::class, 'showPerbaikanQc'])->name('servis.perbaikan-qc');
-        Route::get('/servis/penyerahan', fn () => view('pelanggan.servis.penyerahan'))->name('servis.penyerahan');
+        Route::get('/servis/{servis}/penyerahan', [PelangganServisController::class, 'showPenyerahan'])->name('servis.penyerahan');
         Route::get('/servis/{servis}/batal', [PelangganServisController::class, 'showBatal'])->name('servis.batal');
     });
 

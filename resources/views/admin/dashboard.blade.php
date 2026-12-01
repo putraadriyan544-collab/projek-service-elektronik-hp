@@ -93,7 +93,7 @@
                             <td class="py-3 pr-3 font-mono font-semibold">SRV-2026-0052</td>
                             <td class="py-3 pr-3">Xiaomi Redmi Note 12 • Dedi Kurniawan</td>
                             <td class="py-3 pr-3"><x-status-badge variant="secondary" icon="inventory_2" label="Penyerahan" /></td>
-                            <td class="py-3"><a href="{{ route('admin.servis.penyerahan') }}" class="text-xs font-semibold text-primary hover:underline">Pelunasan</a></td>
+                            <td class="py-3"><a href="{{ route('admin.servis.index', ['tahap' => 'penyerahan']) }}" class="text-xs font-semibold text-primary hover:underline">Pelunasan</a></td>
                         </tr>
                     </tbody>
                 </table>

@@ -21,7 +21,7 @@ class PelangganViewsPreviewTest extends TestCase
             "/pelanggan/servis/{$servis->id}/diagnosa",
             "/pelanggan/servis/{$servis->id}/persetujuan",
             "/pelanggan/servis/{$servis->id}/perbaikan-qc",
-            '/pelanggan/servis/penyerahan',
+            "/pelanggan/servis/{$servis->id}/penyerahan",
             "/pelanggan/servis/{$servis->id}/batal",
         ];
 
@@ -41,7 +41,7 @@ class PelangganViewsPreviewTest extends TestCase
             "/pelanggan/servis/{$servis->id}/diagnosa",
             "/pelanggan/servis/{$servis->id}/persetujuan",
             "/pelanggan/servis/{$servis->id}/perbaikan-qc",
-            '/pelanggan/servis/penyerahan',
+            "/pelanggan/servis/{$servis->id}/penyerahan",
             "/pelanggan/servis/{$servis->id}/batal",
         ];
 

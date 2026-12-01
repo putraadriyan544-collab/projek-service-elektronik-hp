@@ -30,6 +30,10 @@
                         <div class="flex justify-end">
                             <a href="{{ route('pelanggan.servis.perbaikan-qc', $servis) }}" class="text-xs font-semibold text-primary hover:underline">Lihat Progress</a>
                         </div>
+                    @elseif ($servis->tahap === \App\Enums\TahapServis::Penyerahan)
+                        <div class="flex justify-end">
+                            <a href="{{ route('pelanggan.servis.penyerahan', $servis) }}" class="text-xs font-semibold text-primary hover:underline">Detail Penyerahan</a>
+                        </div>
                     @endif
                 </article>
             @empty
@@ -56,6 +60,8 @@
                         <span class="text-xs text-on-surface-variant">{{ $servis->status_pembayaran->label() }}</span>
                         @if ($servis->tahap === \App\Enums\TahapServis::Batal)
                             <a href="{{ route('pelanggan.servis.batal', $servis) }}" class="text-xs font-semibold text-primary hover:underline">Lihat Detail Batal</a>
+                        @elseif ($servis->tahap === \App\Enums\TahapServis::Selesai)
+                            <a href="{{ route('pelanggan.servis.penyerahan', $servis) }}" class="text-xs font-semibold text-primary hover:underline">Lihat Rincian</a>
                         @endif
                     </div>
                 </article>
