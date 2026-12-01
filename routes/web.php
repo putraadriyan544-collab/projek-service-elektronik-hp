@@ -34,9 +34,14 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::get('/pengaturan-persentase', fn () => view('admin.pengaturan.index'))->name('pengaturan.index');
     });
 
-    Route::get('/teknisi/dashboard', fn () => view('teknisi.dashboard'))
-        ->middleware('role:teknisi')
-        ->name('teknisi.dashboard');
+    Route::prefix('teknisi')->name('teknisi.')->middleware('role:teknisi')->group(function () {
+        Route::get('/dashboard', fn () => view('teknisi.dashboard'))->name('dashboard');
+        Route::get('/servis/diagnosa', fn () => view('teknisi.servis.diagnosa'))->name('servis.diagnosa');
+        Route::get('/servis/persetujuan', fn () => view('teknisi.servis.persetujuan'))->name('servis.persetujuan');
+        Route::get('/servis/perbaikan', fn () => view('teknisi.servis.perbaikan'))->name('servis.perbaikan');
+        Route::get('/servis/qc-penyerahan', fn () => view('teknisi.servis.qc-penyerahan'))->name('servis.qc-penyerahan');
+        Route::get('/laporan', fn () => view('teknisi.laporan.index'))->name('laporan.index');
+    });
 
     Route::get('/pelanggan/dashboard', fn () => view('pelanggan.dashboard'))
         ->middleware('role:pelanggan')
