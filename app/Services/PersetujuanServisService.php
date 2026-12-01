@@ -22,6 +22,7 @@ class PersetujuanServisService
 {
     public function __construct(
         private readonly ServisTransitionService $transitionService,
+        private readonly KomisiServisService $komisiServisService,
     ) {}
 
     public function keputusanAdmin(Servis $servis, StatusKeputusan $keputusan, User $admin, ?string $alasanBatal = null): Servis
@@ -356,7 +357,9 @@ class PersetujuanServisService
                 'dibayar_at' => now(),
             ]);
 
-            $locked->update(['status_pembayaran' => StatusPembayaran::Lunas]);
+            $locked->status_pembayaran = StatusPembayaran::Lunas;
+            $this->komisiServisService->hitungDanBekukanBiayaDiagnosa($locked);
+            $locked->save();
 
             return $pembayaran;
         });

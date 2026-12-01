@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\HapusStrukController;
 use App\Http\Controllers\Admin\KategoriHpController;
 use App\Http\Controllers\Admin\KeputusanAdminController;
 use App\Http\Controllers\Admin\LabelKerusakanController;
+use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
 use App\Http\Controllers\Admin\MerkController;
 use App\Http\Controllers\Admin\MulaiPerbaikanController;
 use App\Http\Controllers\Admin\PartTambahanController as AdminPartTambahanController;
@@ -36,6 +37,7 @@ use App\Http\Controllers\ServisFotoDiagnosaController;
 use App\Http\Controllers\ServisFotoKerusakanController;
 use App\Http\Controllers\Teknisi\DiagnosaController as TeknisiDiagnosaController;
 use App\Http\Controllers\Teknisi\KirimQcController;
+use App\Http\Controllers\Teknisi\LaporanController as TeknisiLaporanController;
 use App\Http\Controllers\Teknisi\LaporanKerusakanController;
 use App\Http\Controllers\Teknisi\PartTambahanController as TeknisiPartTambahanController;
 use App\Http\Controllers\Teknisi\PerbaikanController as TeknisiPerbaikanController;
@@ -107,7 +109,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
             ->only(['index', 'store', 'update', 'destroy']);
         Route::post('/stok-sparepart/{sparepart}/mutasi', [StokMutasiController::class, 'store'])->name('stok-sparepart.mutasi.store');
 
-        Route::get('/laporan', fn () => view('admin.laporan.index'))->name('laporan.index');
+        Route::get('/laporan', [AdminLaporanController::class, 'index'])->name('laporan.index');
         Route::get('/pengaturan-persentase', [PengaturanPersentaseController::class, 'index'])->name('pengaturan.index');
         Route::put('/pengaturan-persentase', [PengaturanPersentaseController::class, 'update'])->name('pengaturan.update');
     });
@@ -123,7 +125,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::post('/servis/{servis}/perbaikan/kirim-qc', KirimQcController::class)->name('servis.perbaikan.kirim-qc');
         Route::get('/servis/{servis}/qc-penyerahan', [TeknisiQcController::class, 'show'])->name('servis.qc-penyerahan');
         Route::post('/servis/{servis}/qc', [TeknisiQcController::class, 'store'])->name('servis.qc.store');
-        Route::get('/laporan', fn () => view('teknisi.laporan.index'))->name('laporan.index');
+        Route::get('/laporan', [TeknisiLaporanController::class, 'index'])->name('laporan.index');
     });
 
     Route::prefix('pelanggan')->name('pelanggan.')->middleware('role:pelanggan')->group(function () {
