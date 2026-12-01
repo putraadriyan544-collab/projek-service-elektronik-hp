@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreSparepartRequest;
 use App\Http\Requests\Admin\UpdateSparepartRequest;
+use App\Models\Merk;
 use App\Models\MutasiStok;
 use App\Models\Sparepart;
 use App\Models\TipeHp;
 use App\Services\SparepartService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class SparepartController extends Controller
@@ -35,8 +37,8 @@ class SparepartController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $tipeHps = TipeHp::query()
-            ->with('merk.platform')
+        $merks = Merk::query()
+            ->with(['platform', 'tipeHps' => fn ($q) => $q->orderBy('nama')])
             ->orderBy('nama')
             ->get();
 
@@ -48,7 +50,7 @@ class SparepartController extends Controller
 
         return view('admin.stok-sparepart.index', [
             'spareparts' => $spareparts,
-            'tipeHps' => $tipeHps,
+            'merks' => $merks,
             'mutasiTerbaru' => $mutasiTerbaru,
             'search' => $search,
         ]);
@@ -56,6 +58,18 @@ class SparepartController extends Controller
 
     public function store(StoreSparepartRequest $request): RedirectResponse
     {
+        $submitToken = $request->string('_submit_token')->trim()->toString();
+
+        if ($submitToken !== '') {
+            $cacheKey = "sparepart_submit_{$request->user()->id}_{$submitToken}";
+
+            if (! Cache::add($cacheKey, true, now()->addMinutes(5))) {
+                return redirect()
+                    ->route('admin.stok-sparepart.index')
+                    ->with('status', 'Sparepart berhasil ditambahkan.');
+            }
+        }
+
         $this->sparepartService->create($request->validated(), $request->user());
 
         return redirect()

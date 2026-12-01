@@ -78,4 +78,29 @@ class SparepartStokTest extends TestCase
 
         $this->assertSoftDeleted('spareparts', ['id' => $sparepart->id]);
     }
+
+    public function test_double_submit_dengan_token_sama_hanya_membuat_satu_sparepart(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $tipeHp = TipeHp::factory()->create();
+        $payload = [
+            '_submit_token' => 'token-unik-12345',
+            'nama' => 'Baterai Samsung Anti Duplikat',
+            'harga_beli' => 200000,
+            'harga_jual' => 350000,
+            'stok' => 20,
+            'stok_minimum' => 2,
+            'tipe_hp_ids' => [$tipeHp->id],
+        ];
+
+        $this->actingAs($admin)
+            ->post(route('admin.stok-sparepart.store'), $payload)
+            ->assertRedirect(route('admin.stok-sparepart.index'));
+
+        $this->actingAs($admin)
+            ->post(route('admin.stok-sparepart.store'), $payload)
+            ->assertRedirect(route('admin.stok-sparepart.index'));
+
+        $this->assertSame(1, Sparepart::where('nama', 'Baterai Samsung Anti Duplikat')->count());
+    }
 }

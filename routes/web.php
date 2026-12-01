@@ -103,7 +103,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::get('/kategori-hp', [KategoriHpController::class, 'index'])->name('kategori-hp.index');
         Route::resource('merks', MerkController::class)->only(['store', 'update']);
         Route::patch('/merks/{merk}/toggle-status', ToggleMerkStatusController::class)->name('merks.toggle-status');
-        Route::resource('tipe-hps', TipeHpController::class)->only(['store', 'update']);
+        Route::resource('tipe-hps', TipeHpController::class)->only(['store', 'update', 'destroy']);
 
         Route::resource('stok-sparepart', SparepartController::class)
             ->parameters(['stok-sparepart' => 'sparepart'])

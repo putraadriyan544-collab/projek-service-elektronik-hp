@@ -4,6 +4,8 @@ namespace Tests\Feature\Admin;
 
 use App\Models\Merk;
 use App\Models\Platform;
+use App\Models\Servis;
+use App\Models\Sparepart;
 use App\Models\TipeHp;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,6 +35,14 @@ class KategoriHpTest extends TestCase
             ->assertRedirect();
 
         $this->assertFalse($merk->fresh()->is_active);
+
+        $this->actingAs($admin)
+            ->put(route('admin.merks.update', $merk), [
+                'nama' => 'Samsung Indonesia',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('Samsung Indonesia', $merk->fresh()->nama);
 
         $this->actingAs($admin)
             ->post(route('admin.tipe-hps.store'), [
@@ -75,5 +85,41 @@ class KategoriHpTest extends TestCase
         $this->actingAs($pelanggan)
             ->patch(route('admin.merks.toggle-status', $merk))
             ->assertForbidden();
+    }
+
+    public function test_admin_can_update_and_safely_delete_tipe_hp(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $platform = Platform::create(['nama' => 'Android']);
+        $merk = Merk::create(['platform_id' => $platform->id, 'nama' => 'Samsung']);
+        $tipeBebas = TipeHp::create(['merk_id' => $merk->id, 'nama' => 'Galaxy S20']);
+        $tipeDipakai = TipeHp::create(['merk_id' => $merk->id, 'nama' => 'Galaxy S21']);
+
+        // Edit nama tipe HP
+        $this->actingAs($admin)
+            ->put(route('admin.tipe-hps.update', $tipeBebas), [
+                'nama' => 'Galaxy S20 FE',
+            ])
+            ->assertRedirect();
+        $this->assertSame('Galaxy S20 FE', $tipeBebas->fresh()->nama);
+
+        // Hapus tipe HP yang belum dipakai di servis (walau tertaut ke sparepart) berhasil
+        $sparepart = Sparepart::factory()->create();
+        $sparepart->tipeHps()->attach($tipeBebas->id);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.tipe-hps.destroy', $tipeBebas))
+            ->assertRedirect();
+        $this->assertDatabaseMissing('tipe_hps', ['id' => $tipeBebas->id]);
+        $this->assertDatabaseMissing('sparepart_tipe_hp', ['tipe_hp_id' => $tipeBebas->id]);
+
+        // Hapus tipe HP yang sudah dipakai di servis (termasuk soft delete) ditolak
+        $servis = Servis::factory()->create(['tipe_hp_id' => $tipeDipakai->id]);
+        $servis->delete();
+
+        $this->actingAs($admin)
+            ->delete(route('admin.tipe-hps.destroy', $tipeDipakai))
+            ->assertSessionHasErrors('tipe_hp');
+        $this->assertDatabaseHas('tipe_hps', ['id' => $tipeDipakai->id]);
     }
 }

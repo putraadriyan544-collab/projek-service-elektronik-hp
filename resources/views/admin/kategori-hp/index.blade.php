@@ -52,16 +52,31 @@
 
             <ul class="divide-y divide-outline-variant text-sm">
                 @forelse ($merks as $merk)
-                    <li class="py-2.5 flex items-center justify-between gap-2">
-                        <a href="{{ route('admin.kategori-hp.index', ['platform_id' => $selectedPlatform->id, 'merk_id' => $merk->id]) }}" class="font-medium {{ $selectedMerk?->id === $merk->id ? 'text-primary font-semibold' : 'text-on-surface' }} {{ ! $merk->is_active ? 'line-through text-on-surface-variant' : '' }}">
-                            {{ $merk->nama }}
-                        </a>
-                        <form method="POST" action="{{ route('admin.merks.toggle-status', $merk) }}">
+                    <li class="py-2.5" x-data="{ editing: false }">
+                        <div x-show="!editing" class="flex items-center justify-between gap-2">
+                            <a href="{{ route('admin.kategori-hp.index', ['platform_id' => $selectedPlatform->id, 'merk_id' => $merk->id]) }}" class="font-medium {{ $selectedMerk?->id === $merk->id ? 'text-primary font-semibold' : 'text-on-surface' }} {{ ! $merk->is_active ? 'line-through text-on-surface-variant' : '' }}">
+                                {{ $merk->nama }}
+                            </a>
+                            <div class="flex items-center gap-3">
+                                <button type="button" @click="editing = true" class="text-xs font-semibold text-primary hover:underline">
+                                    Edit
+                                </button>
+                                <form method="POST" action="{{ route('admin.merks.toggle-status', $merk) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="text-xs font-semibold {{ $merk->is_active ? 'text-warning hover:underline' : 'text-primary hover:underline' }}">
+                                        {{ $merk->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <form x-show="editing" x-cloak method="POST" action="{{ route('admin.merks.update', $merk) }}" class="flex items-center gap-2">
                             @csrf
-                            @method('PATCH')
-                            <button type="submit" class="text-xs font-semibold {{ $merk->is_active ? 'text-warning hover:underline' : 'text-primary hover:underline' }}">
-                                {{ $merk->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
-                            </button>
+                            @method('PUT')
+                            <input type="text" name="nama" value="{{ $merk->nama }}" required class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
+                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold">Simpan</button>
+                            <button type="button" @click="editing = false" class="px-2.5 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface-variant">Batal</button>
                         </form>
                     </li>
                 @empty
@@ -86,7 +101,31 @@
 
             <ul class="divide-y divide-outline-variant text-sm">
                 @forelse ($tipeHps as $tipe)
-                    <li class="py-2.5">{{ $tipe->nama }}</li>
+                    <li class="py-2.5" x-data="{ editing: false }">
+                        <div x-show="!editing" class="flex items-center justify-between gap-2">
+                            <span>{{ $tipe->nama }}</span>
+                            <div class="flex items-center gap-3">
+                                <button type="button" @click="editing = true" class="text-xs font-semibold text-primary hover:underline">
+                                    Edit
+                                </button>
+                                <form method="POST" action="{{ route('admin.tipe-hps.destroy', $tipe) }}" onsubmit="return confirm('Hapus tipe HP {{ addslashes($tipe->nama) }}? Tautan ke sparepart (jika ada) akan ikut dilepas.')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-xs font-semibold text-error hover:underline">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <form x-show="editing" x-cloak method="POST" action="{{ route('admin.tipe-hps.update', $tipe) }}" class="flex items-center gap-2">
+                            @csrf
+                            @method('PUT')
+                            <input type="text" name="nama" value="{{ $tipe->nama }}" required class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
+                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold">Simpan</button>
+                            <button type="button" @click="editing = false" class="px-2.5 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface-variant">Batal</button>
+                        </form>
+                    </li>
                 @empty
                     <li class="py-4 text-xs text-on-surface-variant">Belum ada tipe HP untuk merk ini.</li>
                 @endforelse

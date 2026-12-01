@@ -21,8 +21,15 @@
 
     <section class="rounded-xl bg-white border border-outline-variant p-5 flex flex-col gap-4">
         <h2 class="text-base font-semibold text-on-surface">Tambah Sparepart Baru</h2>
-        <form method="POST" action="{{ route('admin.stok-sparepart.store') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <form
+            method="POST"
+            action="{{ route('admin.stok-sparepart.store') }}"
+            class="grid grid-cols-1 md:grid-cols-3 gap-4"
+            x-data="{ submitting: false }"
+            @submit="if (submitting) { $event.preventDefault(); return; } submitting = true;"
+        >
             @csrf
+            <input type="hidden" name="_submit_token" value="{{ old('_submit_token', (string) \Illuminate\Support\Str::uuid()) }}">
 
             <div>
                 <label for="nama" class="block text-xs font-semibold text-on-surface">Nama Sparepart</label>
@@ -44,18 +51,79 @@
                 <label for="stok_minimum" class="block text-xs font-semibold text-on-surface">Batas Stok Menipis</label>
                 <input id="stok_minimum" name="stok_minimum" type="number" min="0" value="{{ old('stok_minimum', 2) }}" required class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
             </div>
-            <div>
-                <label for="tipe_hp_ids" class="block text-xs font-semibold text-on-surface">Tipe HP Cocok</label>
-                <select id="tipe_hp_ids" name="tipe_hp_ids[]" multiple required class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
-                    @foreach ($tipeHps as $tipe)
-                        <option value="{{ $tipe->id }}">{{ $tipe->merk->nama }} {{ $tipe->nama }}</option>
-                    @endforeach
-                </select>
+            @php
+                $oldTipeHpIds = array_map('intval', (array) old('tipe_hp_ids', []));
+                $firstMerkId = $merks->first()?->id;
+            @endphp
+            <div
+                class="md:col-span-3 rounded-lg border border-outline-variant bg-surface-low p-4 flex flex-col gap-3"
+                x-data="{
+                    activeMerkId: {{ $firstMerkId ?? 'null' }},
+                    selectedIds: @json($oldTipeHpIds)
+                }"
+            >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-on-surface">Tipe HP Cocok (Pilih Merk lalu centang Tipe HP)</span>
+                    <span class="text-xs text-on-surface-variant">
+                        Terpilih: <strong x-text="selectedIds.length"></strong> tipe HP
+                    </span>
+                </div>
+
+                @if ($merks->isEmpty())
+                    <p class="text-xs text-on-surface-variant">Belum ada data merk/tipe HP. Tambahkan dulu di menu Kategori HP.</p>
+                @else
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="rounded-lg border border-outline-variant bg-white p-2 max-h-56 overflow-y-auto">
+                            <p class="px-2 py-1 text-[11px] font-semibold uppercase text-on-surface-variant">1. Pilih Merk</p>
+                            <div class="flex flex-col gap-1">
+                                @foreach ($merks as $merk)
+                                    <button
+                                        type="button"
+                                        @click="activeMerkId = {{ $merk->id }}"
+                                        :class="activeMerkId === {{ $merk->id }} ? 'bg-primary text-on-primary' : 'text-on-surface hover:bg-surface-low'"
+                                        class="w-full text-left px-3 py-1.5 rounded-md text-xs font-semibold flex items-center justify-between transition-colors"
+                                    >
+                                        <span>{{ $merk->nama }} ({{ $merk->platform?->nama }})</span>
+                                        <span class="opacity-75">{{ $merk->tipeHps->count() }}</span>
+                                    </button>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-2 rounded-lg border border-outline-variant bg-white p-3 max-h-56 overflow-y-auto">
+                            <p class="pb-2 text-[11px] font-semibold uppercase text-on-surface-variant">2. Pilih Tipe HP</p>
+                            @foreach ($merks as $merk)
+                                <div x-show="activeMerkId === {{ $merk->id }}" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    @forelse ($merk->tipeHps as $tipe)
+                                        <label class="flex items-center gap-2 rounded-md border border-outline-variant px-2.5 py-1.5 text-xs cursor-pointer hover:bg-surface-low">
+                                            <input
+                                                type="checkbox"
+                                                name="tipe_hp_ids[]"
+                                                value="{{ $tipe->id }}"
+                                                x-model.number="selectedIds"
+                                                @checked(in_array($tipe->id, $oldTipeHpIds, true))
+                                                class="rounded border-outline-variant text-primary focus:ring-primary"
+                                            >
+                                            <span>{{ $tipe->nama }}</span>
+                                        </label>
+                                    @empty
+                                        <p class="sm:col-span-2 text-xs text-on-surface-variant py-2">Belum ada tipe HP untuk merk {{ $merk->nama }}.</p>
+                                    @endforelse
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
             </div>
             <div class="md:col-span-3 flex justify-end">
-                <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container">
+                <button
+                    type="submit"
+                    :disabled="submitting"
+                    :class="{ 'opacity-60 cursor-not-allowed': submitting }"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container"
+                >
                     <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
-                    <span>Simpan Sparepart</span>
+                    <span x-text="submitting ? 'Menyimpan...' : 'Simpan Sparepart'">Simpan Sparepart</span>
                 </button>
             </div>
         </form>
@@ -77,6 +145,7 @@
                         <th class="px-4 py-3">Harga Jual</th>
                         <th class="px-4 py-3">Stok</th>
                         <th class="px-4 py-3">Mutasi Stok</th>
+                        <th class="px-4 py-3">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-outline-variant">
@@ -103,10 +172,17 @@
                                     <button type="submit" class="px-2.5 py-1 rounded bg-primary text-on-primary text-xs font-semibold">Simpan</button>
                                 </form>
                             </td>
+                            <td class="px-4 py-3">
+                                <form method="POST" action="{{ route('admin.stok-sparepart.destroy', $sparepart) }}" onsubmit="return confirm('Arsipkan sparepart {{ addslashes($sparepart->nama) }}?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-xs font-semibold text-error hover:underline">Hapus</button>
+                                </form>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-4 py-6 text-center text-sm text-on-surface-variant">Belum ada data sparepart.</td>
+                            <td colspan="7" class="px-4 py-6 text-center text-sm text-on-surface-variant">Belum ada data sparepart.</td>
                         </tr>
                     @endforelse
                 </tbody>

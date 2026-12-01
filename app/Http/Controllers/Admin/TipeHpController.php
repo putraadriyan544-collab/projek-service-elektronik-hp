@@ -29,4 +29,21 @@ class TipeHpController extends Controller
             ->route('admin.kategori-hp.index', ['platform_id' => $merk->platform_id, 'merk_id' => $merk->id])
             ->with('status', 'Tipe HP berhasil diperbarui.');
     }
+
+    public function destroy(TipeHp $tipeHp): RedirectResponse
+    {
+        $merk = $tipeHp->merk;
+
+        if ($tipeHp->servis()->withTrashed()->exists()) {
+            return redirect()
+                ->route('admin.kategori-hp.index', ['platform_id' => $merk->platform_id, 'merk_id' => $merk->id])
+                ->withErrors(['tipe_hp' => 'Tipe HP tidak dapat dihapus karena sudah digunakan pada data servis.']);
+        }
+
+        $tipeHp->delete();
+
+        return redirect()
+            ->route('admin.kategori-hp.index', ['platform_id' => $merk->platform_id, 'merk_id' => $merk->id])
+            ->with('status', 'Tipe HP berhasil dihapus.');
+    }
 }
