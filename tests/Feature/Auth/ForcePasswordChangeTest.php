@@ -51,7 +51,7 @@ class ForcePasswordChangeTest extends TestCase
 
     public function test_user_can_update_temporary_password_and_access_dashboard(): void
     {
-        $user = User::factory()->mustChangePassword()->create();
+        $user = User::factory()->pelanggan()->mustChangePassword()->create();
 
         $response = $this->actingAs($user)
             ->put(route('password.force.update'), [
@@ -68,7 +68,7 @@ class ForcePasswordChangeTest extends TestCase
 
         $this->actingAs($user)
             ->get('/dashboard')
-            ->assertOk();
+            ->assertRedirect(route('pelanggan.dashboard'));
     }
 
     public function test_user_without_temporary_password_is_redirected_away_from_force_password_page(): void

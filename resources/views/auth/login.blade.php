@@ -63,5 +63,10 @@
         >
             Masuk
         </button>
+
+        <p class="text-center text-sm text-on-surface-variant">
+            Pelanggan baru?
+            <a href="{{ route('register') }}" class="font-semibold text-primary hover:underline">Daftar di sini</a>
+        </p>
     </form>
 </x-guest-layout>

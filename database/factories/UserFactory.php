@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 
 /**
  * @extends Factory<User>
@@ -53,5 +54,29 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'must_change_password' => true,
         ]);
+    }
+
+    public function admin(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+            $user->assignRole('admin');
+        });
+    }
+
+    public function teknisi(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            Role::firstOrCreate(['name' => 'teknisi', 'guard_name' => 'web']);
+            $user->assignRole('teknisi');
+        });
+    }
+
+    public function pelanggan(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            Role::firstOrCreate(['name' => 'pelanggan', 'guard_name' => 'web']);
+            $user->assignRole('pelanggan');
+        });
     }
 }

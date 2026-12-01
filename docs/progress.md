@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Tahap 1 | Pondasi Autentikasi (Laravel Breeze Blade), Role & Permission (Spatie), Wajib Ganti Password, & Layout Dasar | Selesai |
 | Tahap 2 | Manajemen Akun (Admin, Teknisi + Jabatan Junior/Senior/Master, Pelanggan) & Pengaturan Persentase (Jasa, Komisi, Label KR/KB/KK) | Selesai |
-| Tahap 3 | Master Kategori HP (Platform, Merk + Nonaktif, Tipe) & Stok Sparepart | Belum |
+| Tahap 3 | Master Kategori HP (Platform, Merk + Nonaktif, Tipe) & Stok Sparepart | Selesai |
 | Tahap 4 | Halaman Guest Tracking Cepat & Penerimaan Servis + Cetak Struk Awal | Belum |
 | Tahap 4B | Lanjutan Penerimaan & Struk Awal | Belum |
 | Tahap 5 | Proses Diagnosa (Teknisi) & Hapus Struk Soft Delete (Admin) | Belum |
