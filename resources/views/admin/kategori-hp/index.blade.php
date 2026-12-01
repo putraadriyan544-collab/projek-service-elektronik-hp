@@ -3,53 +3,93 @@
         <h1 class="text-xl font-bold text-on-surface">Kategori HP (Platform → Merk → Tipe)</h1>
     </x-slot>
 
-    <x-prototype-notice />
+    @if (session('status'))
+        <div class="rounded-lg border border-success/30 bg-success-container px-4 py-3 text-sm text-on-success-container">
+            {{ session('status') }}
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="rounded-lg border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
+            <ul class="list-disc pl-5 space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <article class="rounded-xl bg-white border border-outline-variant p-5 flex flex-col gap-3">
             <h2 class="text-base font-semibold text-on-surface">1. Platform</h2>
             <ul class="divide-y divide-outline-variant text-sm">
-                <li class="py-2.5 flex items-center justify-between font-semibold">
-                    <span>Android</span>
-                    <span class="text-xs text-on-surface-variant">4 Merk</span>
-                </li>
-                <li class="py-2.5 flex items-center justify-between font-semibold">
-                    <span>iOS</span>
-                    <span class="text-xs text-on-surface-variant">1 Merk</span>
-                </li>
+                @forelse ($platforms as $platform)
+                    <li class="py-2.5">
+                        <a href="{{ route('admin.kategori-hp.index', ['platform_id' => $platform->id]) }}" class="flex items-center justify-between font-semibold {{ $selectedPlatform?->id === $platform->id ? 'text-primary' : 'text-on-surface hover:text-primary' }}">
+                            <span>{{ $platform->nama }}</span>
+                            <span class="text-xs text-on-surface-variant">{{ $platform->merks->count() }} Merk</span>
+                        </a>
+                    </li>
+                @empty
+                    <li class="py-4 text-xs text-on-surface-variant">Belum ada platform.</li>
+                @endforelse
             </ul>
         </article>
 
-        <article class="rounded-xl bg-white border border-outline-variant p-5 flex flex-col gap-3">
-            <div class="flex items-center justify-between">
-                <h2 class="text-base font-semibold text-on-surface">2. Merk</h2>
-                <button type="button" disabled class="px-2.5 py-1 rounded-lg bg-primary/50 text-on-primary text-xs font-semibold cursor-not-allowed">Tambah Merk</button>
-            </div>
+        <article class="rounded-xl bg-white border border-outline-variant p-5 flex flex-col gap-4">
+            <h2 class="text-base font-semibold text-on-surface">
+                2. Merk {{ $selectedPlatform ? "({$selectedPlatform->nama})" : '' }}
+            </h2>
+
+            @if ($selectedPlatform)
+                <form method="POST" action="{{ route('admin.merks.store') }}" class="flex gap-2">
+                    @csrf
+                    <input type="hidden" name="platform_id" value="{{ $selectedPlatform->id }}">
+                    <input type="text" name="nama" required placeholder="Nama merk baru" class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container">Tambah</button>
+                </form>
+            @endif
+
             <ul class="divide-y divide-outline-variant text-sm">
-                <li class="py-2.5 flex items-center justify-between">
-                    <span>Samsung</span>
-                    <button type="button" disabled class="text-xs font-semibold text-warning cursor-not-allowed">Nonaktifkan</button>
-                </li>
-                <li class="py-2.5 flex items-center justify-between">
-                    <span>Xiaomi</span>
-                    <button type="button" disabled class="text-xs font-semibold text-warning cursor-not-allowed">Nonaktifkan</button>
-                </li>
-                <li class="py-2.5 flex items-center justify-between text-on-surface-variant">
-                    <span>BlackBerry (Nonaktif)</span>
-                    <button type="button" disabled class="text-xs font-semibold text-primary cursor-not-allowed">Aktifkan</button>
-                </li>
+                @forelse ($merks as $merk)
+                    <li class="py-2.5 flex items-center justify-between gap-2">
+                        <a href="{{ route('admin.kategori-hp.index', ['platform_id' => $selectedPlatform->id, 'merk_id' => $merk->id]) }}" class="font-medium {{ $selectedMerk?->id === $merk->id ? 'text-primary font-semibold' : 'text-on-surface' }} {{ ! $merk->is_active ? 'line-through text-on-surface-variant' : '' }}">
+                            {{ $merk->nama }}
+                        </a>
+                        <form method="POST" action="{{ route('admin.merks.toggle-status', $merk) }}">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="text-xs font-semibold {{ $merk->is_active ? 'text-warning hover:underline' : 'text-primary hover:underline' }}">
+                                {{ $merk->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                            </button>
+                        </form>
+                    </li>
+                @empty
+                    <li class="py-4 text-xs text-on-surface-variant">Belum ada merk untuk platform ini.</li>
+                @endforelse
             </ul>
         </article>
 
-        <article class="rounded-xl bg-white border border-outline-variant p-5 flex flex-col gap-3">
-            <div class="flex items-center justify-between">
-                <h2 class="text-base font-semibold text-on-surface">3. Tipe (Samsung)</h2>
-                <button type="button" disabled class="px-2.5 py-1 rounded-lg bg-primary/50 text-on-primary text-xs font-semibold cursor-not-allowed">Tambah Tipe</button>
-            </div>
+        <article class="rounded-xl bg-white border border-outline-variant p-5 flex flex-col gap-4">
+            <h2 class="text-base font-semibold text-on-surface">
+                3. Tipe {{ $selectedMerk ? "({$selectedMerk->nama})" : '' }}
+            </h2>
+
+            @if ($selectedMerk)
+                <form method="POST" action="{{ route('admin.tipe-hps.store') }}" class="flex gap-2">
+                    @csrf
+                    <input type="hidden" name="merk_id" value="{{ $selectedMerk->id }}">
+                    <input type="text" name="nama" required placeholder="Nama tipe HP baru" class="flex-1 rounded-lg border border-outline-variant px-3 py-1.5 text-sm">
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container">Tambah</button>
+                </form>
+            @endif
+
             <ul class="divide-y divide-outline-variant text-sm">
-                <li class="py-2.5">Galaxy A54 5G</li>
-                <li class="py-2.5">Galaxy S24</li>
-                <li class="py-2.5">Galaxy S24 Ultra</li>
+                @forelse ($tipeHps as $tipe)
+                    <li class="py-2.5">{{ $tipe->nama }}</li>
+                @empty
+                    <li class="py-4 text-xs text-on-surface-variant">Belum ada tipe HP untuk merk ini.</li>
+                @endforelse
             </ul>
         </article>
     </section>

@@ -7,7 +7,7 @@
 | Tahap 3 | Spatie dan hak akses | Selesai |
 | Tahap 4 | Desain Stitch | Selesai |
 | Tahap 4B | Rancangan ERD dan tabel | Selesai |
-| Tahap 5 | Data utama | Belum |
+| Tahap 5 | Data utama | Selesai |
 | Tahap 6 | Fondasi servis | Belum |
 | Tahap 7 | Penerimaan, struk, tracking | Belum |
 | Tahap 8 | Diagnosa | Belum |

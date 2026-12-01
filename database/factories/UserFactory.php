@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\JabatanTeknisi;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -64,9 +65,12 @@ class UserFactory extends Factory
         });
     }
 
-    public function teknisi(): static
+    public function teknisi(JabatanTeknisi $jabatan = JabatanTeknisi::Junior): static
     {
-        return $this->afterCreating(function (User $user): void {
+        return $this->state(fn (array $attributes) => [
+            'jabatan' => $jabatan,
+            'sisa_potongan' => 0,
+        ])->afterCreating(function (User $user): void {
             Role::firstOrCreate(['name' => 'teknisi', 'guard_name' => 'web']);
             $user->assignRole('teknisi');
         });

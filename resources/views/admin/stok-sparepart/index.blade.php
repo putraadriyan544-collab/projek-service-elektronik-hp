@@ -3,14 +3,68 @@
         <h1 class="text-xl font-bold text-on-surface">Stok Sparepart</h1>
     </x-slot>
 
-    <x-slot name="headerActions">
-        <button type="button" disabled class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary/50 text-on-primary text-sm font-semibold cursor-not-allowed">
-            <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
-            <span>Tambah Sparepart (Aktif Tahap 6)</span>
-        </button>
-    </x-slot>
+    @if (session('status'))
+        <div class="rounded-lg border border-success/30 bg-success-container px-4 py-3 text-sm text-on-success-container">
+            {{ session('status') }}
+        </div>
+    @endif
 
-    <x-prototype-notice />
+    @if ($errors->any())
+        <div class="rounded-lg border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
+            <ul class="list-disc pl-5 space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <section class="rounded-xl bg-white border border-outline-variant p-5 flex flex-col gap-4">
+        <h2 class="text-base font-semibold text-on-surface">Tambah Sparepart Baru</h2>
+        <form method="POST" action="{{ route('admin.stok-sparepart.store') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            @csrf
+
+            <div>
+                <label for="nama" class="block text-xs font-semibold text-on-surface">Nama Sparepart</label>
+                <input id="nama" name="nama" type="text" value="{{ old('nama') }}" required placeholder="Contoh: LCD AMOLED Galaxy A54" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label for="harga_beli" class="block text-xs font-semibold text-on-surface">Harga Beli (Rp)</label>
+                <input id="harga_beli" name="harga_beli" type="number" min="0" value="{{ old('harga_beli') }}" required class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label for="harga_jual" class="block text-xs font-semibold text-on-surface">Harga Jual (Rp)</label>
+                <input id="harga_jual" name="harga_jual" type="number" min="0" value="{{ old('harga_jual') }}" required class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label for="stok" class="block text-xs font-semibold text-on-surface">Stok Awal</label>
+                <input id="stok" name="stok" type="number" min="0" value="{{ old('stok', 0) }}" required class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label for="stok_minimum" class="block text-xs font-semibold text-on-surface">Batas Stok Menipis</label>
+                <input id="stok_minimum" name="stok_minimum" type="number" min="0" value="{{ old('stok_minimum', 2) }}" required class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label for="tipe_hp_ids" class="block text-xs font-semibold text-on-surface">Tipe HP Cocok</label>
+                <select id="tipe_hp_ids" name="tipe_hp_ids[]" multiple required class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                    @foreach ($tipeHps as $tipe)
+                        <option value="{{ $tipe->id }}">{{ $tipe->merk->nama }} {{ $tipe->nama }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="md:col-span-3 flex justify-end">
+                <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container">
+                    <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
+                    <span>Simpan Sparepart</span>
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <form method="GET" action="{{ route('admin.stok-sparepart.index') }}" class="flex gap-2">
+        <input type="search" name="q" value="{{ $search }}" placeholder="Cari nama sparepart atau tipe HP..." class="flex-1 rounded-lg border border-outline-variant bg-white px-3.5 py-2 text-sm">
+        <button type="submit" class="px-4 py-2 rounded-lg border border-outline-variant bg-white text-sm font-semibold hover:bg-surface-low">Cari</button>
+    </form>
 
     <section class="rounded-xl bg-white border border-outline-variant overflow-hidden">
         <div class="overflow-x-auto">
@@ -21,27 +75,81 @@
                         <th class="px-4 py-3">Tipe HP Cocok</th>
                         <th class="px-4 py-3">Harga Beli</th>
                         <th class="px-4 py-3">Harga Jual</th>
-                        <th class="px-4 py-3">Jumlah Stok</th>
-                        <th class="px-4 py-3">Aksi</th>
+                        <th class="px-4 py-3">Stok</th>
+                        <th class="px-4 py-3">Mutasi Stok</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-outline-variant">
+                    @forelse ($spareparts as $sparepart)
+                        <tr>
+                            <td class="px-4 py-3 font-semibold">{{ $sparepart->nama }}</td>
+                            <td class="px-4 py-3 text-xs">
+                                {{ $sparepart->tipeHps->map(fn ($t) => "{$t->merk->nama} {$t->nama}")->implode(', ') }}
+                            </td>
+                            <td class="px-4 py-3 tabular-nums">Rp {{ number_format($sparepart->harga_beli, 0, ',', '.') }}</td>
+                            <td class="px-4 py-3 tabular-nums">Rp {{ number_format($sparepart->harga_jual, 0, ',', '.') }}</td>
+                            <td class="px-4 py-3 font-semibold tabular-nums {{ $sparepart->stok <= $sparepart->stok_minimum ? 'text-warning' : 'text-success' }}">
+                                {{ $sparepart->stok }}
+                            </td>
+                            <td class="px-4 py-3">
+                                <form method="POST" action="{{ route('admin.stok-sparepart.mutasi.store', $sparepart) }}" class="flex flex-wrap items-center gap-1.5">
+                                    @csrf
+                                    <select name="jenis" class="rounded border border-outline-variant px-2 py-1 text-xs">
+                                        <option value="masuk">Masuk</option>
+                                        <option value="koreksi">Koreksi</option>
+                                    </select>
+                                    <input type="number" name="jumlah" required placeholder="±Qty" class="w-16 rounded border border-outline-variant px-2 py-1 text-xs">
+                                    <input type="text" name="catatan" required placeholder="Catatan" class="w-28 rounded border border-outline-variant px-2 py-1 text-xs">
+                                    <button type="submit" class="px-2.5 py-1 rounded bg-primary text-on-primary text-xs font-semibold">Simpan</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-4 py-6 text-center text-sm text-on-surface-variant">Belum ada data sparepart.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        @if ($spareparts->hasPages())
+            <div class="p-4 border-t border-outline-variant">
+                {{ $spareparts->links() }}
+            </div>
+        @endif
+    </section>
+
+    <section class="rounded-xl bg-white border border-outline-variant p-5 flex flex-col gap-3">
+        <h2 class="text-base font-semibold text-on-surface">Riwayat Mutasi Stok Terbaru</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="border-b border-outline-variant text-on-surface-variant">
                     <tr>
-                        <td class="px-4 py-3 font-semibold">LCD AMOLED Galaxy A54</td>
-                        <td class="px-4 py-3">Samsung Galaxy A54 5G</td>
-                        <td class="px-4 py-3 tabular-nums">Rp 650.000</td>
-                        <td class="px-4 py-3 tabular-nums">Rp 850.000</td>
-                        <td class="px-4 py-3 font-semibold text-warning tabular-nums">2</td>
-                        <td class="px-4 py-3"><button type="button" disabled class="text-xs font-semibold text-on-surface-variant cursor-not-allowed">Ubah</button></td>
+                        <th class="py-2 pr-3">Waktu</th>
+                        <th class="py-2 pr-3">Sparepart</th>
+                        <th class="py-2 pr-3">Jenis</th>
+                        <th class="py-2 pr-3">Jumlah</th>
+                        <th class="py-2 pr-3">Sebelum → Sesudah</th>
+                        <th class="py-2 pr-3">Oleh</th>
+                        <th class="py-2">Catatan</th>
                     </tr>
-                    <tr>
-                        <td class="px-4 py-3 font-semibold">Baterai Samsung A54</td>
-                        <td class="px-4 py-3">Samsung Galaxy A54 5G</td>
-                        <td class="px-4 py-3 tabular-nums">Rp 180.000</td>
-                        <td class="px-4 py-3 tabular-nums">Rp 280.000</td>
-                        <td class="px-4 py-3 font-semibold text-success tabular-nums">8</td>
-                        <td class="px-4 py-3"><button type="button" disabled class="text-xs font-semibold text-on-surface-variant cursor-not-allowed">Ubah</button></td>
-                    </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+                    @forelse ($mutasiTerbaru as $mutasi)
+                        <tr>
+                            <td class="py-2 pr-3">{{ $mutasi->created_at?->format('d/m/Y H:i') }}</td>
+                            <td class="py-2 pr-3 font-semibold">{{ $mutasi->sparepart?->nama }}</td>
+                            <td class="py-2 pr-3">{{ $mutasi->jenis->label() }}</td>
+                            <td class="py-2 pr-3 tabular-nums">{{ $mutasi->jumlah > 0 ? "+{$mutasi->jumlah}" : $mutasi->jumlah }}</td>
+                            <td class="py-2 pr-3 tabular-nums">{{ $mutasi->stok_sebelum }} → {{ $mutasi->stok_sesudah }}</td>
+                            <td class="py-2 pr-3">{{ $mutasi->user?->name }}</td>
+                            <td class="py-2">{{ $mutasi->catatan }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="py-4 text-center text-on-surface-variant">Belum ada mutasi stok.</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

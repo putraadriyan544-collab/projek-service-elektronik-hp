@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\JabatanTeknisi;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -10,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'whatsapp', 'password', 'must_change_password'])]
+#[Fillable(['name', 'email', 'whatsapp', 'jabatan', 'sisa_potongan', 'password', 'must_change_password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -28,6 +29,8 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'must_change_password' => 'boolean',
+            'jabatan' => JabatanTeknisi::class,
+            'sisa_potongan' => 'integer',
         ];
     }
 }

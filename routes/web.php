@@ -1,5 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\AkunController;
+use App\Http\Controllers\Admin\KategoriHpController;
+use App\Http\Controllers\Admin\MerkController;
+use App\Http\Controllers\Admin\PengaturanPersentaseController;
+use App\Http\Controllers\Admin\SparepartController;
+use App\Http\Controllers\Admin\StokMutasiController;
+use App\Http\Controllers\Admin\TipeHpController;
+use App\Http\Controllers\Admin\ToggleMerkStatusController;
 use App\Http\Controllers\DashboardRedirectController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -27,11 +35,21 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
             Route::get('/batal', fn () => view('admin.servis.batal'))->name('batal');
         });
 
-        Route::get('/akun', fn () => view('admin.akun.index'))->name('akun.index');
-        Route::get('/kategori-hp', fn () => view('admin.kategori-hp.index'))->name('kategori-hp.index');
-        Route::get('/stok-sparepart', fn () => view('admin.stok-sparepart.index'))->name('stok-sparepart.index');
+        Route::resource('akun', AkunController::class)->only(['index', 'store', 'update']);
+
+        Route::get('/kategori-hp', [KategoriHpController::class, 'index'])->name('kategori-hp.index');
+        Route::resource('merks', MerkController::class)->only(['store', 'update']);
+        Route::patch('/merks/{merk}/toggle-status', ToggleMerkStatusController::class)->name('merks.toggle-status');
+        Route::resource('tipe-hps', TipeHpController::class)->only(['store', 'update']);
+
+        Route::resource('stok-sparepart', SparepartController::class)
+            ->parameters(['stok-sparepart' => 'sparepart'])
+            ->only(['index', 'store', 'update', 'destroy']);
+        Route::post('/stok-sparepart/{sparepart}/mutasi', [StokMutasiController::class, 'store'])->name('stok-sparepart.mutasi.store');
+
         Route::get('/laporan', fn () => view('admin.laporan.index'))->name('laporan.index');
-        Route::get('/pengaturan-persentase', fn () => view('admin.pengaturan.index'))->name('pengaturan.index');
+        Route::get('/pengaturan-persentase', [PengaturanPersentaseController::class, 'index'])->name('pengaturan.index');
+        Route::put('/pengaturan-persentase', [PengaturanPersentaseController::class, 'update'])->name('pengaturan.update');
     });
 
     Route::prefix('teknisi')->name('teknisi.')->middleware('role:teknisi')->group(function () {
