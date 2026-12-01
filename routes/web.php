@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AkunController;
 use App\Http\Controllers\Admin\BatalKhususPartTambahanController;
 use App\Http\Controllers\Admin\CatatDpController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DiagnosaController as AdminDiagnosaController;
 use App\Http\Controllers\Admin\HapusStrukController;
 use App\Http\Controllers\Admin\KategoriHpController;
@@ -60,7 +61,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::get('/servis/{servis}/foto-kerusakan/{laporan}', ServisFotoKerusakanController::class)->name('servis.foto-kerusakan');
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
-        Route::get('/dashboard', fn () => view('admin.dashboard'))->name('dashboard');
+        Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
 
         Route::prefix('servis')->name('servis.')->group(function () {
             Route::get('/', [AdminServisController::class, 'index'])->name('index');

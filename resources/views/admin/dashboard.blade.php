@@ -10,22 +10,24 @@
         </a>
     </x-slot>
 
-    <x-prototype-notice />
-
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <article class="rounded-xl bg-white border border-outline-variant p-5 flex flex-col gap-1">
-            <span class="text-xs font-semibold text-on-surface-variant">Keuntungan Layanan (Contoh)</span>
-            <span class="text-2xl font-bold text-success tabular-nums">Rp 4.850.000</span>
-            <span class="text-xs text-on-surface-variant">Dari servis berstatus Selesai</span>
+            <span class="text-xs font-semibold text-on-surface-variant">Keuntungan Layanan</span>
+            <span class="text-2xl font-bold {{ $keuntunganLayanan < 0 ? 'text-error' : 'text-success' }} tabular-nums">
+                Rp {{ number_format($keuntunganLayanan, 0, ',', '.') }}
+            </span>
+            <span class="text-xs text-on-surface-variant">Hasil layanan bersih dibekukan</span>
         </article>
         <article class="rounded-xl bg-white border border-outline-variant p-5 flex flex-col gap-1">
-            <span class="text-xs font-semibold text-on-surface-variant">Kerugian Kerusakan (Contoh)</span>
-            <span class="text-2xl font-bold text-error tabular-nums">Rp 353.000</span>
+            <span class="text-xs font-semibold text-on-surface-variant">Kerugian Kerusakan</span>
+            <span class="text-2xl font-bold text-error tabular-nums">
+                Rp {{ number_format($kerugianKerusakan, 0, ',', '.') }}
+            </span>
             <span class="text-xs text-on-surface-variant">Porsi layanan KR / KB / KK</span>
         </article>
         <article class="rounded-xl bg-white border border-outline-variant p-5 flex flex-col gap-1">
             <span class="text-xs font-semibold text-on-surface-variant">Total Servis Aktif</span>
-            <span class="text-2xl font-bold text-primary tabular-nums">12 Unit</span>
+            <span class="text-2xl font-bold text-primary tabular-nums">{{ $totalServisAktif }} Unit</span>
             <span class="text-xs text-on-surface-variant">Diagnosa s.d. Penyerahan</span>
         </article>
     </section>
@@ -35,27 +37,27 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <div class="rounded-lg bg-surface-low p-3 border border-outline-variant">
                 <span class="text-xs text-on-surface-variant">Diagnosa</span>
-                <p class="mt-1 text-lg font-bold text-on-surface tabular-nums">3</p>
+                <p class="mt-1 text-lg font-bold text-on-surface tabular-nums">{{ (int) ($counts['diagnosa'] ?? 0) }}</p>
             </div>
             <div class="rounded-lg bg-surface-low p-3 border border-outline-variant">
                 <span class="text-xs text-on-surface-variant">Persetujuan</span>
-                <p class="mt-1 text-lg font-bold text-on-surface tabular-nums">4</p>
+                <p class="mt-1 text-lg font-bold text-on-surface tabular-nums">{{ (int) ($counts['persetujuan'] ?? 0) }}</p>
             </div>
             <div class="rounded-lg bg-surface-low p-3 border border-outline-variant">
                 <span class="text-xs text-on-surface-variant">Perbaikan</span>
-                <p class="mt-1 text-lg font-bold text-on-surface tabular-nums">3</p>
+                <p class="mt-1 text-lg font-bold text-on-surface tabular-nums">{{ (int) ($counts['perbaikan'] ?? 0) }}</p>
             </div>
             <div class="rounded-lg bg-surface-low p-3 border border-outline-variant">
                 <span class="text-xs text-on-surface-variant">Quality Control</span>
-                <p class="mt-1 text-lg font-bold text-on-surface tabular-nums">1</p>
+                <p class="mt-1 text-lg font-bold text-on-surface tabular-nums">{{ (int) ($counts['qc'] ?? 0) }}</p>
             </div>
             <div class="rounded-lg bg-surface-low p-3 border border-outline-variant">
                 <span class="text-xs text-on-surface-variant">Penyerahan</span>
-                <p class="mt-1 text-lg font-bold text-on-surface tabular-nums">1</p>
+                <p class="mt-1 text-lg font-bold text-on-surface tabular-nums">{{ (int) ($counts['penyerahan'] ?? 0) }}</p>
             </div>
             <div class="rounded-lg bg-surface-low p-3 border border-outline-variant">
                 <span class="text-xs text-on-surface-variant">Selesai</span>
-                <p class="mt-1 text-lg font-bold text-success tabular-nums">28</p>
+                <p class="mt-1 text-lg font-bold text-success tabular-nums">{{ (int) ($counts['selesai'] ?? 0) }}</p>
             </div>
         </div>
     </section>
@@ -71,30 +73,38 @@
                     <thead class="border-b border-outline-variant text-xs text-on-surface-variant">
                         <tr>
                             <th class="py-2 pr-3">Kode</th>
-                            <th class="py-2 pr-3">Unit & Pelanggan</th>
+                            <th class="py-2 pr-3">Unit &amp; Pelanggan</th>
                             <th class="py-2 pr-3">Tahap</th>
                             <th class="py-2">Tindakan</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-outline-variant">
-                        <tr>
-                            <td class="py-3 pr-3 font-mono font-semibold">SRV-2026-0045</td>
-                            <td class="py-3 pr-3">Apple iPhone 13 • Rina Wijaya</td>
-                            <td class="py-3 pr-3"><x-status-badge variant="warning" icon="pending_actions" label="Persetujuan" /></td>
-                            <td class="py-3"><a href="{{ route('admin.servis.index', ['tahap' => 'persetujuan']) }}" class="text-xs font-semibold text-primary hover:underline">Tinjau</a></td>
-                        </tr>
-                        <tr>
-                            <td class="py-3 pr-3 font-mono font-semibold">SRV-2026-0042</td>
-                            <td class="py-3 pr-3">Samsung Galaxy A54 5G • Andi Pratama</td>
-                            <td class="py-3 pr-3"><x-status-badge variant="info" icon="build" label="Perbaikan" /></td>
-                            <td class="py-3"><a href="{{ route('admin.servis.index', ['tahap' => 'perbaikan']) }}" class="text-xs font-semibold text-primary hover:underline">Cek Stok/Label</a></td>
-                        </tr>
-                        <tr>
-                            <td class="py-3 pr-3 font-mono font-semibold">SRV-2026-0052</td>
-                            <td class="py-3 pr-3">Xiaomi Redmi Note 12 • Dedi Kurniawan</td>
-                            <td class="py-3 pr-3"><x-status-badge variant="secondary" icon="inventory_2" label="Penyerahan" /></td>
-                            <td class="py-3"><a href="{{ route('admin.servis.index', ['tahap' => 'penyerahan']) }}" class="text-xs font-semibold text-primary hover:underline">Pelunasan</a></td>
-                        </tr>
+                        @forelse ($servisPerluTindakan as $servis)
+                            <tr>
+                                <td class="py-3 pr-3 font-mono font-semibold">{{ $servis->kode_service }}</td>
+                                <td class="py-3 pr-3">
+                                    {{ $servis->tipeHp?->merk?->nama }} {{ $servis->tipeHp?->nama }} • {{ $servis->pelanggan?->name }}
+                                </td>
+                                <td class="py-3 pr-3">
+                                    <x-status-badge variant="info" icon="info" :label="$servis->tahap->label()" />
+                                </td>
+                                <td class="py-3">
+                                    @if ($servis->tahap === \App\Enums\TahapServis::Diagnosa)
+                                        <a href="{{ route('admin.servis.diagnosa', $servis) }}" class="text-xs font-semibold text-primary hover:underline">Diagnosa</a>
+                                    @elseif ($servis->tahap === \App\Enums\TahapServis::Persetujuan)
+                                        <a href="{{ route('admin.servis.persetujuan', $servis) }}" class="text-xs font-semibold text-primary hover:underline">Tinjau</a>
+                                    @elseif (in_array($servis->tahap, [\App\Enums\TahapServis::Perbaikan, \App\Enums\TahapServis::Qc], true))
+                                        <a href="{{ route('admin.servis.perbaikan-qc', $servis) }}" class="text-xs font-semibold text-primary hover:underline">Cek Stok/Label</a>
+                                    @elseif ($servis->tahap === \App\Enums\TahapServis::Penyerahan)
+                                        <a href="{{ route('admin.servis.penyerahan', $servis) }}" class="text-xs font-semibold text-primary hover:underline">Pelunasan</a>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="py-4 text-center text-xs text-on-surface-variant">Tidak ada servis aktif saat ini.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -106,18 +116,18 @@
                 <a href="{{ route('admin.stok-sparepart.index') }}" class="text-xs font-semibold text-primary hover:underline">Kelola Stok</a>
             </div>
             <ul class="divide-y divide-outline-variant text-sm">
-                <li class="py-2.5 flex items-center justify-between">
-                    <span>LCD AMOLED Galaxy A54</span>
-                    <span class="font-semibold text-warning tabular-nums">Sisa 2</span>
-                </li>
-                <li class="py-2.5 flex items-center justify-between">
-                    <span>IC Charging Galaxy A54</span>
-                    <span class="font-semibold text-error tabular-nums">Habis (0)</span>
-                </li>
-                <li class="py-2.5 flex items-center justify-between">
-                    <span>Baterai iPhone 13</span>
-                    <span class="font-semibold text-warning tabular-nums">Sisa 1</span>
-                </li>
+                @forelse ($stokMenipis as $sparepart)
+                    <li class="py-2.5 flex items-center justify-between">
+                        <span>{{ $sparepart->nama }}</span>
+                        @if ($sparepart->stok <= 0)
+                            <span class="font-semibold text-error tabular-nums">Habis (0)</span>
+                        @else
+                            <span class="font-semibold text-warning tabular-nums">Sisa {{ $sparepart->stok }}</span>
+                        @endif
+                    </li>
+                @empty
+                    <li class="py-4 text-center text-xs text-on-surface-variant">Semua stok sparepart aman.</li>
+                @endforelse
             </ul>
         </article>
     </section>
