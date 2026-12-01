@@ -167,4 +167,36 @@ class SparepartStokTest extends TestCase
         $this->assertSame(200000, $servisPart->harga_beli_snapshot);
         $this->assertSame(300000, $servisPart->harga_jual_snapshot);
     }
+
+    public function test_admin_dapat_menambah_dan_menghapus_tipe_hp_cocok_saat_edit_sparepart(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $tipeA = TipeHp::factory()->create(['nama' => 'Galaxy S20']);
+        $tipeB = TipeHp::factory()->create(['nama' => 'Galaxy S21']);
+        $sparepart = Sparepart::factory()->create([
+            'nama' => 'Baterai S Series',
+            'harga_beli' => 150000,
+            'harga_jual' => 250000,
+        ]);
+        $sparepart->tipeHps()->attach([$tipeA->id]);
+
+        // Tambah tipe B dan hapus tipe A
+        $this->actingAs($admin)
+            ->put(route('admin.stok-sparepart.update', $sparepart), [
+                'nama' => 'Baterai S Series',
+                'harga_beli' => 150000,
+                'harga_jual' => 250000,
+                'tipe_hp_ids' => [$tipeB->id],
+            ])
+            ->assertRedirect(route('admin.stok-sparepart.index'));
+
+        $this->assertDatabaseMissing('sparepart_tipe_hp', [
+            'sparepart_id' => $sparepart->id,
+            'tipe_hp_id' => $tipeA->id,
+        ]);
+        $this->assertDatabaseHas('sparepart_tipe_hp', [
+            'sparepart_id' => $sparepart->id,
+            'tipe_hp_id' => $tipeB->id,
+        ]);
+    }
 }

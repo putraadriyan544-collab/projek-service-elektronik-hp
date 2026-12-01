@@ -13,14 +13,24 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('admin.servis.store') }}" enctype="multipart/form-data" class="flex flex-col gap-6" x-data="{ pelangganMode: '{{ old('pelanggan_mode', 'existing') }}' }">
+    <form
+        method="POST"
+        action="{{ route('admin.servis.store') }}"
+        enctype="multipart/form-data"
+        class="flex flex-col gap-6"
+        x-data="{
+            pelangganMode: '{{ old('pelanggan_mode', 'existing') }}',
+            selectedTipeHpId: '{{ old('tipe_hp_id', '') }}',
+            sparepartsByTipe: @json($sparepartsByTipe ?? [])
+        }"
+    >
         @csrf
 
         <article class="rounded-xl bg-white border border-outline-variant p-6 flex flex-col gap-4">
             <h2 class="text-base font-semibold text-on-surface">1. Identitas Perangkat HP (Hanya Merk Aktif)</h2>
             <div>
                 <label for="tipe_hp_id" class="block text-xs font-semibold text-on-surface">Platform → Merk → Tipe HP</label>
-                <select id="tipe_hp_id" name="tipe_hp_id" required class="mt-1 block w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm">
+                <select id="tipe_hp_id" name="tipe_hp_id" x-model="selectedTipeHpId" required class="mt-1 block w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm">
                     <option value="">-- Pilih Tipe HP --</option>
                     @foreach ($platforms as $platform)
                         @foreach ($platform->merks as $merk)
@@ -34,6 +44,25 @@
                         @endforeach
                     @endforeach
                 </select>
+            </div>
+
+            <div x-show="selectedTipeHpId !== ''" x-cloak class="rounded-lg border border-outline-variant bg-surface-low p-3 text-xs">
+                <template x-if="(sparepartsByTipe[selectedTipeHpId] || []).length > 0">
+                    <div>
+                        <p class="font-semibold text-on-surface">Sparepart yang tersedia untuk tipe HP ini:</p>
+                        <ul class="mt-1.5 flex flex-wrap gap-2">
+                            <template x-for="part in (sparepartsByTipe[selectedTipeHpId] || [])" :key="part.id">
+                                <li class="inline-flex items-center gap-1.5 rounded-full bg-white border border-outline-variant px-2.5 py-1 text-xs font-medium text-on-surface">
+                                    <span x-text="part.nama"></span>
+                                    <span class="text-on-surface-variant" x-text="`(Stok: ${part.stok})`"></span>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+                </template>
+                <template x-if="(sparepartsByTipe[selectedTipeHpId] || []).length === 0">
+                    <p class="text-on-surface-variant">Belum ada sparepart terdaftar untuk tipe HP ini.</p>
+                </template>
             </div>
         </article>
 

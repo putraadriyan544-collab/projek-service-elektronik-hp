@@ -148,48 +148,37 @@
                         <th class="px-4 py-3">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-outline-variant">
-                    @forelse ($spareparts as $sparepart)
-                        <tr x-data="{ editingPrice: false }">
+                @forelse ($spareparts as $sparepart)
+                    @php
+                        $sparepartTipeIds = $sparepart->tipeHps->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+                        $firstEditMerkId = $merks->first()?->id;
+                    @endphp
+                    <tbody class="divide-y divide-outline-variant border-t border-outline-variant" x-data="{ editing: false, activeEditMerkId: {{ $firstEditMerkId ?? 'null' }}, editSelectedIds: @json($sparepartTipeIds) }">
+                        <tr>
                             <td class="px-4 py-3 font-semibold">{{ $sparepart->nama }}</td>
                             <td class="px-4 py-3 text-xs">
                                 {{ $sparepart->tipeHps->map(fn ($t) => "{$t->merk->nama} {$t->nama}")->implode(', ') }}
                             </td>
-                            <td class="px-4 py-3 tabular-nums">
-                                <span x-show="!editingPrice">Rp {{ number_format($sparepart->harga_beli, 0, ',', '.') }}</span>
-                                <input x-show="editingPrice" x-cloak form="edit-harga-{{ $sparepart->id }}" type="number" name="harga_beli" min="0" value="{{ $sparepart->harga_beli }}" required class="w-28 rounded border border-outline-variant px-2 py-1 text-xs tabular-nums">
-                            </td>
-                            <td class="px-4 py-3 tabular-nums">
-                                <span x-show="!editingPrice">Rp {{ number_format($sparepart->harga_jual, 0, ',', '.') }}</span>
-                                <input x-show="editingPrice" x-cloak form="edit-harga-{{ $sparepart->id }}" type="number" name="harga_jual" min="0" value="{{ $sparepart->harga_jual }}" required class="w-28 rounded border border-outline-variant px-2 py-1 text-xs tabular-nums">
-                            </td>
+                            <td class="px-4 py-3 tabular-nums">Rp {{ number_format($sparepart->harga_beli, 0, ',', '.') }}</td>
+                            <td class="px-4 py-3 tabular-nums">Rp {{ number_format($sparepart->harga_jual, 0, ',', '.') }}</td>
                             <td class="px-4 py-3 font-semibold tabular-nums {{ $sparepart->stok <= $sparepart->stok_minimum ? 'text-warning' : 'text-success' }}">
                                 {{ $sparepart->stok }}
                             </td>
                             <td class="px-4 py-3">
-                                <form x-show="!editingPrice" method="POST" action="{{ route('admin.stok-sparepart.mutasi.store', $sparepart) }}" class="flex flex-wrap items-center gap-1.5">
+                                <form method="POST" action="{{ route('admin.stok-sparepart.mutasi.store', $sparepart) }}" class="flex flex-wrap items-center gap-1.5">
                                     @csrf
                                     <select name="jenis" class="rounded border border-outline-variant px-2 py-1 text-xs">
                                         <option value="masuk">Masuk</option>
                                         <option value="koreksi">Koreksi</option>
                                     </select>
                                     <input type="number" name="jumlah" required placeholder="±Qty" class="w-16 rounded border border-outline-variant px-2 py-1 text-xs">
-                                    <input type="text" name="catatan" required placeholder="Catatan" class="w-28 rounded border border-outline-variant px-2 py-1 text-xs">
+                                    <input type="text" name="catatan" required placeholder="Catatan" class="w-28 rounded border-outline-variant px-2 py-1 text-xs">
                                     <button type="submit" class="px-2.5 py-1 rounded bg-primary text-on-primary text-xs font-semibold">Simpan</button>
-                                </form>
-
-                                <form x-show="editingPrice" x-cloak id="edit-harga-{{ $sparepart->id }}" method="POST" action="{{ route('admin.stok-sparepart.update', $sparepart) }}" class="flex flex-wrap items-center gap-1.5">
-                                    @csrf
-                                    @method('PUT')
-                                    <input type="text" name="catatan_harga" placeholder="Alasan ubah harga (opsional)" class="w-40 rounded border border-outline-variant px-2 py-1 text-xs">
-                                    <button type="submit" class="px-2.5 py-1 rounded bg-success text-on-success text-xs font-semibold">Simpan Harga</button>
-                                    <button type="button" @click="editingPrice = false" class="px-2 py-1 rounded border border-outline-variant text-xs font-semibold text-on-surface-variant">Batal</button>
-                                    <span class="w-full text-[11px] text-on-surface-variant">Hanya berlaku untuk servis baru; struk berjalan tetap memakai harga snapshot.</span>
                                 </form>
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-3">
-                                    <button type="button" x-show="!editingPrice" @click="editingPrice = true" class="text-xs font-semibold text-primary hover:underline">Edit Harga</button>
+                                    <button type="button" @click="editing = !editing" class="text-xs font-semibold text-primary hover:underline" x-text="editing ? 'Tutup' : 'Edit'">Edit</button>
                                     <form method="POST" action="{{ route('admin.stok-sparepart.destroy', $sparepart) }}" onsubmit="return confirm('Arsipkan sparepart {{ addslashes($sparepart->nama) }}?')">
                                         @csrf
                                         @method('DELETE')
@@ -198,12 +187,91 @@
                                 </div>
                             </td>
                         </tr>
-                    @empty
+                        <tr x-show="editing" x-cloak class="bg-surface-low">
+                            <td colspan="7" class="px-4 py-4">
+                                <form method="POST" action="{{ route('admin.stok-sparepart.update', $sparepart) }}" class="flex flex-col gap-3">
+                                    @csrf
+                                    @method('PUT')
+                                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-on-surface">Nama Sparepart</label>
+                                            <input type="text" name="nama" value="{{ $sparepart->nama }}" required class="mt-1 block w-full rounded border border-outline-variant bg-white px-2.5 py-1.5 text-xs">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-on-surface">Harga Beli (Rp)</label>
+                                            <input type="number" name="harga_beli" min="0" value="{{ $sparepart->harga_beli }}" required class="mt-1 block w-full rounded border border-outline-variant bg-white px-2.5 py-1.5 text-xs tabular-nums">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-on-surface">Harga Jual (Rp)</label>
+                                            <input type="number" name="harga_jual" min="0" value="{{ $sparepart->harga_jual }}" required class="mt-1 block w-full rounded border border-outline-variant bg-white px-2.5 py-1.5 text-xs tabular-nums">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-on-surface">Catatan Ubah Harga</label>
+                                            <input type="text" name="catatan_harga" placeholder="Opsional" class="mt-1 block w-full rounded border border-outline-variant bg-white px-2.5 py-1.5 text-xs">
+                                        </div>
+                                    </div>
+
+                                    <div class="rounded-lg border border-outline-variant bg-white p-3 flex flex-col gap-2">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-semibold text-on-surface">Tipe HP Cocok (Tambah / Hapus Centang)</span>
+                                            <span class="text-xs text-on-surface-variant">Terpilih: <strong x-text="editSelectedIds.length"></strong> tipe HP</span>
+                                        </div>
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                            <div class="rounded border border-outline-variant p-2 max-h-44 overflow-y-auto flex flex-col gap-1">
+                                                @foreach ($merks as $merk)
+                                                    <button
+                                                        type="button"
+                                                        @click="activeEditMerkId = {{ $merk->id }}"
+                                                        :class="activeEditMerkId === {{ $merk->id }} ? 'bg-primary text-on-primary' : 'text-on-surface hover:bg-surface-low'"
+                                                        class="w-full text-left px-2.5 py-1 rounded text-xs font-semibold flex items-center justify-between"
+                                                    >
+                                                        <span>{{ $merk->nama }} ({{ $merk->platform?->nama }})</span>
+                                                        <span class="opacity-75">{{ $merk->tipeHps->count() }}</span>
+                                                    </button>
+                                                @endforeach
+                                            </div>
+                                            <div class="md:col-span-2 rounded border border-outline-variant p-2.5 max-h-44 overflow-y-auto">
+                                                @foreach ($merks as $merk)
+                                                    <div x-show="activeEditMerkId === {{ $merk->id }}" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                                        @forelse ($merk->tipeHps as $tipe)
+                                                            <label class="flex items-center gap-2 rounded border border-outline-variant px-2 py-1 text-xs cursor-pointer hover:bg-surface-low">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    name="tipe_hp_ids[]"
+                                                                    value="{{ $tipe->id }}"
+                                                                    x-model.number="editSelectedIds"
+                                                                    @checked(in_array($tipe->id, $sparepartTipeIds, true))
+                                                                    class="rounded border-outline-variant text-primary focus:ring-primary"
+                                                                >
+                                                                <span>{{ $tipe->nama }}</span>
+                                                            </label>
+                                                        @empty
+                                                            <p class="sm:col-span-2 text-xs text-on-surface-variant">Belum ada tipe HP.</p>
+                                                        @endforelse
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="text-[11px] text-on-surface-variant">Perubahan harga hanya berlaku untuk servis baru; struk berjalan tetap memakai harga snapshot.</span>
+                                        <div class="flex items-center gap-2">
+                                            <button type="button" @click="editing = false" class="px-3 py-1.5 rounded border border-outline-variant bg-white text-xs font-semibold text-on-surface-variant">Batal</button>
+                                            <button type="submit" class="px-3.5 py-1.5 rounded bg-success text-on-success text-xs font-semibold">Simpan Perubahan</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                @empty
+                    <tbody>
                         <tr>
                             <td colspan="7" class="px-4 py-6 text-center text-sm text-on-surface-variant">Belum ada data sparepart.</td>
                         </tr>
-                    @endforelse
-                </tbody>
+                    </tbody>
+                @endforelse
             </table>
         </div>
         @if ($spareparts->hasPages())

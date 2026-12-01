@@ -54,16 +54,36 @@ class ServisController extends Controller
         $platforms = Platform::query()
             ->with([
                 'merks' => fn ($q) => $q->where('is_active', true)->orderBy('nama'),
-                'merks.tipeHps' => fn ($q) => $q->withCount('spareparts')->orderBy('nama'),
+                'merks.tipeHps' => fn ($q) => $q
+                    ->with(['spareparts' => fn ($sp) => $sp->select('spareparts.id', 'spareparts.nama', 'spareparts.stok')->orderBy('spareparts.nama')])
+                    ->withCount('spareparts')
+                    ->orderBy('nama'),
             ])
             ->orderBy('nama')
             ->get();
+
+        $sparepartsByTipe = [];
+        foreach ($platforms as $platform) {
+            foreach ($platform->merks as $merk) {
+                foreach ($merk->tipeHps as $tipe) {
+                    $sparepartsByTipe[$tipe->id] = $tipe->spareparts
+                        ->map(fn ($sp) => [
+                            'id' => $sp->id,
+                            'nama' => $sp->nama,
+                            'stok' => (int) $sp->stok,
+                        ])
+                        ->values()
+                        ->all();
+                }
+            }
+        }
 
         $pelanggans = User::role('pelanggan')->orderBy('name')->get(['id', 'name', 'email', 'whatsapp']);
         $teknisis = User::role('teknisi')->orderBy('name')->get(['id', 'name', 'jabatan']);
 
         return view('admin.servis.create', [
             'platforms' => $platforms,
+            'sparepartsByTipe' => $sparepartsByTipe,
             'pelanggans' => $pelanggans,
             'teknisis' => $teknisis,
             'kategoris' => KategoriServis::cases(),

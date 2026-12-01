@@ -8,6 +8,7 @@ use App\Enums\TahapServis;
 use App\Models\Merk;
 use App\Models\PengaturanPersentase;
 use App\Models\Servis;
+use App\Models\Sparepart;
 use App\Models\TipeHp;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -141,5 +142,25 @@ class PenerimaanServisTest extends TestCase
         $this->actingAs($pelangganPemilik)->get(route('servis.foto-awal', $servis))->assertOk();
         $this->actingAs($teknisiLain)->get(route('servis.foto-awal', $servis))->assertForbidden();
         $this->actingAs($pelangganLain)->get(route('servis.foto-awal', $servis))->assertForbidden();
+    }
+
+    public function test_halaman_penerimaan_menampilkan_nama_sparepart_yang_cocok_dengan_tipe_hp(): void
+    {
+        $admin = User::factory()->admin()->create();
+        User::factory()->teknisi()->create();
+        User::factory()->pelanggan()->create();
+        $tipe = TipeHp::factory()->create(['nama' => 'Galaxy S20']);
+        $sparepart = Sparepart::factory()->create(['nama' => 'LCD AMOLED S20', 'stok' => 4]);
+        $sparepart->tipeHps()->attach($tipe->id);
+
+        $this->actingAs($admin)
+            ->get(route('admin.servis.create'))
+            ->assertOk()
+            ->assertSee('LCD AMOLED S20')
+            ->assertViewHas('sparepartsByTipe', function (array $map) use ($tipe): bool {
+                return isset($map[$tipe->id][0]['nama'])
+                    && $map[$tipe->id][0]['nama'] === 'LCD AMOLED S20'
+                    && $map[$tipe->id][0]['stok'] === 4;
+            });
     }
 }
