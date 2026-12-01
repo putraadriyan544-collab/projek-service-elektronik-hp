@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['sparepart_id', 'jenis', 'jumlah', 'stok_sebelum', 'stok_sesudah', 'user_id', 'catatan', 'created_at'])]
+#[Fillable(['sparepart_id', 'servis_id', 'jenis', 'jumlah', 'stok_sebelum', 'stok_sesudah', 'user_id', 'catatan', 'created_at'])]
 class MutasiStok extends Model
 {
     public $timestamps = false;
@@ -26,6 +26,11 @@ class MutasiStok extends Model
     public function sparepart(): BelongsTo
     {
         return $this->belongsTo(Sparepart::class);
+    }
+
+    public function servis(): BelongsTo
+    {
+        return $this->belongsTo(Servis::class, 'servis_id');
     }
 
     public function user(): BelongsTo
