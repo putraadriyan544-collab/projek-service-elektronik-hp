@@ -45,14 +45,19 @@ Part tambahan mengembalikan servis ke Diagnosa. Pembatalan khusus saat Perbaikan
 
 ### 1. Penerimaan
 
-1. Admin mengecek Platform (Android/iOS) → Merk → Tipe. HP boleh ditolak jika tipe tidak terdaftar atau sparepart tidak tersedia.
-2. Admin memilih akun pelanggan, atau membuatnya jika belum ada.
+1. Admin mengecek Platform (Android/iOS) → Merk → Tipe. HP boleh ditolak jika tipe tidak terdaftar atau sparepart tidak tersedia (penolakan saat penerimaan tidak disimpan di database).
+2. Admin memilih akun pelanggan, atau membuatnya jika belum ada (email dan nomor WhatsApp wajib).
 3. Admin mengisi keluhan, deskripsi dan kondisi HP, teknisi, catatan untuk teknisi, kategori ringan/berat, tanggal estimasi diagnosa dan perbaikan, serta estimasi nominal (teks). Foto kondisi awal boleh diunggah (opsional) dan bisa dilihat teknisi.
 4. Admin mencetak struk awal: email, password sementara (hanya akun baru buatan admin; akun lain cukup email), kode service, kategori, dan semua estimasi. Kertasnya diberikan ke pelanggan. Di website, hanya admin yang bisa membuka dan mencetak struk ini. Pelanggan boleh melihat tanggal estimasi.
 
 ### 2. Proses Diagnosa
 
-Teknisi mengisi sparepart, jumlah (harga jual), deskripsi jujur, kebutuhan penggantian, foto, DP (wajib/tidak, dan nominal), biaya diagnosa (ada/tidak, dan nominal), serta estimasi garansi. Tombol **Konfirmasi Diagnosa** memindahkan servis ke Persetujuan.
+Teknisi wajib mengisi minimal 1 sparepart, jumlah (harga jual), deskripsi jujur, kebutuhan penggantian, foto, DP (wajib/tidak; jika wajib, nominal diisi teknisi lebih dari 0 dan tidak melebihi total tagihan part + jasa), biaya diagnosa (ada/tidak, dan nominal), serta estimasi garansi. Tidak ada opsi "Tidak Membutuhkan Part". Tombol **Konfirmasi Diagnosa** memindahkan servis ke Persetujuan.
+
+**Pelanggan batal saat Diagnosa pertama (sebelum dikonfirmasi):**
+
+- Admin mencatatnya sebagai **Perbaikan Batal** dengan biaya Rp0 dan alasan wajib diisi (masuk laporan servis batal).
+- Aturan ini **tidak berlaku** saat servis kembali ke Diagnosa karena pengajuan part tambahan.
 
 **Hapus struk (soft delete):**
 
@@ -93,11 +98,12 @@ Struk batal berisi nama pelanggan, kode service, keluhan, kondisi unit, sparepar
 
 - Pembatalan tidak diperbolehkan, kecuali satu kondisi di bagian part tambahan.
 - Jika stok habis, tahap tetap Proses Perbaikan.
+- Stok pengganti kerusakan boleh dikeluarkan Admin sebelum laporan diberi label.
 - Teknisi pindah ke QC setelah semua laporan kerusakan (jika ada) diberi label dan part penggantinya dikeluarkan.
 
 ### 5. Quality Control
 
-Teknisi yang sama mengecek fungsi dengan sungguh-sungguh. Gagal: kembali ke Proses Perbaikan. Lolos: ke Penyerahan Unit.
+Teknisi yang sama mengecek fungsi dengan sungguh-sungguh. Sistem menyimpan riwayat tiap pemeriksaan QC (hasil, teknisi, waktu, dan catatan yang wajib diisi jika gagal). Gagal: kembali ke Proses Perbaikan. Lolos: ke Penyerahan Unit.
 
 ### 6. Penyerahan Unit sampai Selesai
 
@@ -126,7 +132,7 @@ Admin menekan **Keluarkan Stok** pada daftar part. **Kembalikan Stok** dipakai j
 
 ### Part tambahan
 
-Diusahakan tidak terjadi. Jika bukan karena kesalahan teknisi, servis kembali ke Diagnosa lalu Persetujuan. Yang diputuskan hanya tambahannya. Jika ditolak, perbaikan lanjut sesuai persetujuan awal.
+Diusahakan tidak terjadi. Di tahap Perbaikan, Teknisi mengajukan part tambahan beserta alasan, sehingga servis kembali ke Diagnosa (part tambahan diisi di sana) lalu ke Persetujuan. Persetujuan awal tetap tersimpan; yang diputuskan hanya tambahannya, dan tidak ada DP atau biaya diagnosa tambahan. Jika ditolak, perbaikan lanjut sesuai persetujuan awal.
 
 **Pengecualian:** jika HP tidak bisa diperbaiki tanpa part yang ditolak:
 
@@ -138,7 +144,7 @@ Diusahakan tidak terjadi. Jika bukan karena kesalahan teknisi, servis kembali ke
 
 ### Laporan kerusakan
 
-Satu laporan berisi sparepart, kronologi, dan foto. Nilainya memakai **harga beli**. Teknisi tidak bisa mencabut laporan yang sudah diberi label; admin masih bisa mengubah labelnya. Part pengganti tidak menambah tagihan pelanggan.
+Satu laporan kerusakan hanya berisi 1 jenis sparepart (jumlah minimal 1), dengan kronologi, foto, dan 1 label. Part lain dibuat laporan terpisah, walaupun dari kejadian yang sama. Satu servis boleh punya banyak laporan. Nilainya memakai **harga beli**. Teknisi tidak bisa mencabut laporan yang sudah diberi label; admin masih bisa mengubah labelnya. Part pengganti tidak menambah tagihan pelanggan.
 
 | Label (nilai awal, bisa diubah admin) | Teknisi | Layanan |
 | --- | --- | --- |
@@ -168,6 +174,7 @@ Persentase jasa dan komisi sama untuk semua servis dan bisa diubah admin. Contoh
 
 - Servis yang lanjut sampai selesai tidak dikenai biaya diagnosa.
 - Jika pelanggan membatalkan, biaya diagnosa dibagi sesuai persentase komisi. Tidak ditambah jasa, tidak dikurangi kerugian atau sisa potongan teknisi.
+- Uang disimpan sebagai integer rupiah; jasa dan pembagian persentase dibulatkan ke rupiah terdekat (0,5 ke atas) dengan perhitungan integer (bagian teknisi dihitung dulu; bagian layanan = total − bagian teknisi).
 
 ### Contoh servis selesai
 

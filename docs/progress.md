@@ -2,18 +2,26 @@
 
 | Tahap | Nama Tahap | Status |
 | --- | --- | --- |
-| Tahap 1 | Pondasi Autentikasi (Laravel Breeze Blade), Role & Permission (Spatie), Wajib Ganti Password, & Layout Dasar | Selesai |
-| Tahap 2 | Manajemen Akun (Admin, Teknisi + Jabatan Junior/Senior/Master, Pelanggan) & Pengaturan Persentase (Jasa, Komisi, Label KR/KB/KK) | Selesai |
-| Tahap 3 | Master Kategori HP (Platform, Merk + Nonaktif, Tipe) & Stok Sparepart | Selesai |
-| Tahap 4 | Halaman Guest Tracking Cepat & Penerimaan Servis + Cetak Struk Awal | Selesai |
-| Tahap 4B | Lanjutan Penerimaan & Struk Awal | Belum |
-| Tahap 5 | Proses Diagnosa (Teknisi) & Hapus Struk Soft Delete (Admin) | Belum |
-| Tahap 6 | Persetujuan (Admin & Pelanggan, Diwakilkan Admin), Pembayaran DP, Pengeluaran Stok, & Pembatalan di Persetujuan + Struk Batal | Belum |
-| Tahap 7 | Proses Perbaikan (Teknisi), Laporan Kerusakan + Label KR/KB/KK, & Penggantian Part Rusak | Belum |
-| Tahap 8 | Part Tambahan (Kembali ke Diagnosa/Persetujuan) & Pembatalan Khusus di Perbaikan | Belum |
-| Tahap 9 | Quality Control (Teknisi) | Belum |
-| Tahap 10 | Penyerahan Unit, Pelunasan Pembayaran, Tahap Selesai, & Pembekuan Keuangan + Sisa Potongan Teknisi | Belum |
-| Tahap 11 | Dashboard & Daftar Servis/Tugas/Riwayat Per Peran (Admin, Teknisi, Pelanggan) dengan Hak Lihat Per Tahap | Belum |
-| Tahap 12 | Laporan Keuangan, Kerusakan, & Servis Batal (Admin & Teknisi) | Belum |
+| Tahap 1 | Pemeriksaan project | Selesai |
+| Tahap 2 | Breeze dan login | Selesai |
+| Tahap 3 | Spatie dan hak akses | Selesai |
+| Tahap 4 | Desain Stitch | Selesai |
+| Tahap 4B | Rancangan ERD dan tabel | Selesai |
+| Tahap 5 | Data utama | Belum |
+| Tahap 6 | Fondasi servis | Belum |
+| Tahap 7 | Penerimaan, struk, tracking | Belum |
+| Tahap 8 | Diagnosa | Belum |
+| Tahap 9 | Persetujuan, DP, stok, batal | Belum |
+| Tahap 10 | Perbaikan dan kerusakan | Belum |
+| Tahap 11 | QC, penyerahan, pembayaran | Belum |
+| Tahap 12 | Keuangan dan laporan | Belum |
 | Tahap 13 | REST API | Belum |
-| Tahap 14 | Audit Keamanan, Hak Akses, & Pengujian Menyeluruh | Belum |
+| Tahap 14 | Pemeriksaan akhir | Belum |
+
+## Catatan Pekerjaan & Audit
+- **Audit Tahap 1–4B:** Tahap 1 sampai 4B ditandai `Selesai` berdasarkan pemeriksaan file, route, Blade, dan persetujuan `docs/erd.md`. Pada audit terakhir, `php artisan test` dan `npm run build` tidak dijalankan ulang (terakhir lulus saat penyelesaian Tahap 4 Kelompok 4: 44 test lulus, Vite build sukses).
+
+## Catatan Penyesuaian Desain
+- **Tahap 8 (Proses Diagnosa):** Hapus opsi `"Tidak Membutuhkan Part"` (diagnosa wajib minimal 1 sparepart) dan tambahkan tombol/form **Batalkan Servis saat Diagnosa pertama** (biaya Rp0, alasan wajib, terpisah dari Hapus Struk soft delete).
+- **Tahap 10 (Part Tambahan):** Pengajuan part tambahan dipindahkan ke **Teknisi** (dengan alasan di Perbaikan → isi part di Diagnosa), dengan keputusan **Admin dan Pelanggan** (termasuk tampilan di sisi Pelanggan).
+- **Laporan Kerusakan:** Tampilan 1 jenis sparepart per laporan kerusakan sudah sesuai desain saat ini.

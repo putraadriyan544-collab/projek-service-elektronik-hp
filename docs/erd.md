@@ -24,16 +24,23 @@ erDiagram
     users ||--o{ servis : "sebagai admin penerima"
     tipe_hps ||--o{ servis : "unit yang diservis"
 
+    servis ||--o{ pengajuan_part_tambahans : "memiliki pengajuan"
+    users ||--o{ pengajuan_part_tambahans : "diajukan teknisi"
+
     servis ||--o{ servis_parts : "membutuhkan"
     spareparts ||--o{ servis_parts : "digunakan pada"
+    pengajuan_part_tambahans ||--o{ servis_parts : "memuat part tambahan"
 
     servis ||--o{ pembayarans : "memiliki transaksi"
     users ||--o{ pembayarans : "dicatat oleh admin"
 
     servis ||--o{ laporan_kerusakans : "memiliki insiden"
     servis_parts ||--o{ laporan_kerusakans : "part terkait"
-    spareparts ||--o{ laporan_kerusakans : "part rusak"
+    spareparts ||--o{ laporan_kerusakans : "part rusak (1 jenis)"
     users ||--o{ laporan_kerusakans : "dilaporkan teknisi"
+
+    servis ||--o{ qc_riwayats : "riwayat pemeriksaan QC"
+    users ||--o{ qc_riwayats : "diperiksa teknisi"
 
     servis ||--o{ servis_tahap_logs : "riwayat tahap"
     users ||--o{ servis_tahap_logs : "diubah oleh"
@@ -73,7 +80,6 @@ erDiagram
 ### B. Tabel Domain Bisnis (Akan Dibuat Bertahap)
 
 #### 1. `pengaturan_persentases`
-Menyimpan pengaturan persentase aktif (hanya disalin ke servis baru).
 - `id`: `bigint unsigned`, PK
 - `persentase_jasa`: `tinyint unsigned`, not null, default `35`
 - `komisi_teknisi`: `tinyint unsigned`, not null, default `75`
@@ -114,7 +120,7 @@ Menyimpan pengaturan persentase aktif (hanya disalin ke servis baru).
 - `harga_jual`: `integer unsigned`, not null *(integer rupiah)*
 - `stok`: `integer unsigned`, not null, default `0`
 - `stok_minimum`: `integer unsigned`, not null, default `2`
-- `deleted_at`: `timestamp`, nullable *(SoftDeletes agar riwayat servis lama tetap valid)*
+- `deleted_at`: `timestamp`, nullable *(SoftDeletes)*
 - `created_at`, `updated_at`: `timestamp`, nullable
 
 #### 6. `sparepart_tipe_hp` *(pivot)*
@@ -139,17 +145,18 @@ Menyimpan pengaturan persentase aktif (hanya disalin ke servis baru).
 - `estimasi_nominal`: `varchar(120)`, nullable *(teks estimasi awal)*
 - `tahap`: `varchar(30)`, not null, `index` *(`diagnosa`, `persetujuan`, `perbaikan`, `qc`, `penyerahan`, `selesai`, `batal`)*
 - `status_pembayaran`: `varchar(30)`, not null, default `belum_dibayar`, `index` *(`belum_dibayar`, `dp`, `lunas`)*
+- `sedang_part_tambahan`: `boolean`, not null, default `false` *(menandai siklus Diagnosa/Persetujuan untuk part tambahan agar batal saat Diagnosa pertama tidak berlaku)*
 - **Diagnosa & Garansi:**
   - `deskripsi_diagnosa`: `text`, nullable
-  - `foto_diagnosa_path`: `varchar(255)`, nullable
+  - `foto_diagnosa_paths`: `json`, nullable *(menyimpan 0..N path foto hasil diagnosa tanpa tabel baru)*
   - `wajib_dp`: `boolean`, not null, default `false`
-  - `nominal_dp`: `integer unsigned`, not null, default `0`
+  - `nominal_dp`: `integer unsigned`, not null, default `0` *(jika `wajib_dp = true`: `> 0` dan `<= total_part + jasa`)*
   - `ada_biaya_diagnosa`: `boolean`, not null, default `false`
   - `biaya_diagnosa`: `integer unsigned`, not null, default `0`
   - `garansi_nilai`: `smallint unsigned`, nullable
   - `garansi_satuan`: `varchar(10)`, nullable *(`hari` | `bulan`)*
   - `garansi_mulai_at`: `timestamp`, nullable *(dihitung sejak unit diserahkan)*
-- **Keputusan & Pembatalan:**
+- **Keputusan Awal & Pembatalan:**
   - `keputusan_admin`: `varchar(20)`, not null, default `menunggu` *(`menunggu`, `setuju`, `tolak`)*
   - `keputusan_pelanggan`: `varchar(20)`, not null, default `menunggu` *(`menunggu`, `setuju`, `tolak`)*
   - `diwakilkan_admin`: `boolean`, not null, default `false`
@@ -184,9 +191,23 @@ Menyimpan pengaturan persentase aktif (hanya disalin ke servis baru).
   - `deleted_at`: `timestamp`, nullable *(SoftDeletes)*
   - `created_at`, `updated_at`: `timestamp`, nullable
 
-#### 8. `servis_parts`
+#### 8. `pengajuan_part_tambahans`
+Menyimpan tiap pengajuan part tambahan dari tahap Perbaikan agar persetujuan awal di `servis` tetap utuh dan tidak ada DP/biaya diagnosa tambahan.
 - `id`: `bigint unsigned`, PK
-- `servis_id`: `bigint unsigned`, not null, FK → `servis.id` (`cascadeOnDelete`), `index`
+- `servis_id`: `bigint unsigned`, not null, FK → `servis.id` (`restrictOnDelete`), `index`
+- `teknisi_id`: `bigint unsigned`, not null, FK → `users.id` (`restrictOnDelete`)
+- `alasan`: `text`, not null
+- `keputusan_admin`: `varchar(20)`, not null, default `menunggu` *(`menunggu`, `setuju`, `tolak`)*
+- `keputusan_pelanggan`: `varchar(20)`, not null, default `menunggu` *(`menunggu`, `setuju`, `tolak`)*
+- `diwakilkan_admin`: `boolean`, not null, default `false`
+- `status`: `varchar(30)`, not null, default `diagnosa` *(`diagnosa`, `persetujuan`, `disetujui`, `ditolak_lanjut`, `dibatalkan_khusus`)*
+- `alasan_batal`: `text`, nullable
+- `created_at`, `updated_at`: `timestamp`, nullable
+
+#### 9. `servis_parts`
+- `id`: `bigint unsigned`, PK
+- `servis_id`: `bigint unsigned`, not null, FK → `servis.id` (`restrictOnDelete`), `index`
+- `pengajuan_part_tambahan_id`: `bigint unsigned`, nullable, FK → `pengajuan_part_tambahans.id` (`nullOnDelete`), `index`
 - `sparepart_id`: `bigint unsigned`, not null, FK → `spareparts.id` (`restrictOnDelete`)
 - `nama_part_snapshot`: `varchar(150)`, not null
 - `harga_beli_snapshot`: `integer unsigned`, not null
@@ -194,13 +215,13 @@ Menyimpan pengaturan persentase aktif (hanya disalin ke servis baru).
 - `jumlah`: `smallint unsigned`, not null, default `1`
 - `is_tambahan`: `boolean`, not null, default `false`
 - `status_persetujuan`: `varchar(20)`, not null, default `menunggu` *(`menunggu`, `disetujui`, `ditolak`)*
-- `status_stok`: `varchar(30)`, not null, default `belum_dikeluarkan` *(`belum_dikeluarkan`, `sudah_dikeluarkan`, `dikembalikan`, `rusak`)*
+- `status_stok`: `varchar(30)`, not null, default `belum_dikeluarkan` *(`belum_dikeluarkan`, `sudah_dikeluarkan`, `dikembalikan` — tanpa nilai `rusak`; kerusakan dicatat hanya di `laporan_kerusakans`)*
 - `created_at`, `updated_at`: `timestamp`, nullable
 
-#### 9. `pembayarans`
+#### 10. `pembayarans`
 - `id`: `bigint unsigned`, PK
-- `servis_id`: `bigint unsigned`, not null, FK → `servis.id` (`cascadeOnDelete`), `index`
-- `jenis`: `varchar(30)`, not null *(`dp`, `pelunasan`, `biaya_diagnosa`, `refund_dp`)*
+- `servis_id`: `bigint unsigned`, not null, FK → `servis.id` (`restrictOnDelete`), `index`
+- `jenis`: `varchar(30)`, not null *(`dp`, `pelunasan`, `biaya_diagnosa`, `refund`)*
 - `nominal`: `integer unsigned`, not null
 - `metode`: `varchar(20)`, not null *(`tunai`, `qris`, `rekening`)*
 - `dicatat_oleh_id`: `bigint unsigned`, not null, FK → `users.id` (`restrictOnDelete`)
@@ -208,16 +229,18 @@ Menyimpan pengaturan persentase aktif (hanya disalin ke servis baru).
 - `dibayar_at`: `timestamp`, not null
 - `created_at`, `updated_at`: `timestamp`, nullable
 
-#### 10. `laporan_kerusakans`
+#### 11. `laporan_kerusakans`
+Satu laporan kerusakan hanya berisi 1 jenis sparepart (jumlah minimal 1) dengan kronologi, foto wajib, dan 1 label. Part lain dibuat laporan terpisah walaupun dari kejadian yang sama; satu servis boleh memiliki banyak laporan. Stok pengganti boleh dikeluarkan Admin sebelum laporan diberi label.
 - `id`: `bigint unsigned`, PK
-- `servis_id`: `bigint unsigned`, not null, FK → `servis.id` (`cascadeOnDelete`), `index`
+- `servis_id`: `bigint unsigned`, not null, FK → `servis.id` (`restrictOnDelete`), `index`
 - `servis_part_id`: `bigint unsigned`, nullable, FK → `servis_parts.id` (`nullOnDelete`)
 - `sparepart_id`: `bigint unsigned`, not null, FK → `spareparts.id` (`restrictOnDelete`)
 - `teknisi_id`: `bigint unsigned`, not null, FK → `users.id` (`restrictOnDelete`), `index`
-- `jumlah`: `smallint unsigned`, not null, default `1`
+- `jumlah`: `smallint unsigned`, not null, default `1` *(minimal 1)*
 - `harga_beli_snapshot`: `integer unsigned`, not null *(memakai harga beli)*
+- `total_kerugian_modal`: `integer unsigned`, not null *(hasil `jumlah × harga_beli_snapshot`)*
 - `kronologi`: `text`, not null
-- `foto_path`: `varchar(255)`, nullable
+- `foto_path`: `varchar(255)`, not null *(wajib)*
 - `label`: `varchar(10)`, nullable *(`KR`, `KB`, `KK`)*
 - `persen_teknisi_snapshot`: `tinyint unsigned`, nullable
 - `persen_layanan_snapshot`: `tinyint unsigned`, nullable
@@ -228,20 +251,30 @@ Menyimpan pengaturan persentase aktif (hanya disalin ke servis baru).
 - `dilabeli_at`: `timestamp`, nullable
 - `created_at`, `updated_at`: `timestamp`, nullable
 
-#### 11. `servis_tahap_logs`
+#### 12. `qc_riwayats`
+Menyimpan riwayat tiap pemeriksaan QC (item checklist QC tidak disimpan di database).
 - `id`: `bigint unsigned`, PK
-- `servis_id`: `bigint unsigned`, not null, FK → `servis.id` (`cascadeOnDelete`), `index`
+- `servis_id`: `bigint unsigned`, not null, FK → `servis.id` (`restrictOnDelete`), `index`
+- `teknisi_id`: `bigint unsigned`, not null, FK → `users.id` (`restrictOnDelete`)
+- `hasil`: `varchar(10)`, not null *(`lolos` | `gagal`)*
+- `catatan`: `text`, nullable *(wajib diisi jika `hasil === 'gagal'`)*
+- `diperiksa_at`: `timestamp`, not null
+- `created_at`: `timestamp`, not null
+
+#### 13. `servis_tahap_logs`
+- `id`: `bigint unsigned`, PK
+- `servis_id`: `bigint unsigned`, not null, FK → `servis.id` (`restrictOnDelete`), `index`
 - `dari_tahap`: `varchar(30)`, nullable
 - `ke_tahap`: `varchar(30)`, not null
 - `user_id`: `bigint unsigned`, not null, FK → `users.id` (`restrictOnDelete`)
 - `catatan`: `text`, nullable
 - `created_at`: `timestamp`, not null
 
-#### 12. `mutasi_stoks`
+#### 14. `mutasi_stoks`
 - `id`: `bigint unsigned`, PK
 - `sparepart_id`: `bigint unsigned`, not null, FK → `spareparts.id` (`restrictOnDelete`), `index`
-- `servis_id`: `bigint unsigned`, nullable, FK → `servis.id` (`nullOnDelete`)
-- `jenis`: `varchar(20)`, not null *(`masuk`, `keluar`, `kembali`, `rusak`, `koreksi`)*
+- `servis_id`: `bigint unsigned`, nullable, FK → `servis.id` (`nullOnDelete`) *(dibuat di Tahap 5 tanpa kolom ini; ditambahkan di Tahap 6 setelah `create_servis_table`)*
+- `jenis`: `varchar(20)`, not null *(`masuk`, `keluar`, `kembali`, `koreksi` — catatan: `rusak` tidak dipakai untuk insiden servis karena stok sudah berkurang saat `keluar` part awal dan `keluar` part pengganti; kerusakan gudang di luar servis dapat dicatat lewat `koreksi`)*
 - `jumlah`: `integer`, not null
 - `stok_sebelum`: `integer unsigned`, not null
 - `stok_sesudah`: `integer unsigned`, not null
@@ -253,21 +286,22 @@ Menyimpan pengaturan persentase aktif (hanya disalin ke servis baru).
 
 ## 3. Relasi Antar Tabel & Kardinalitas
 
-- `platforms (1)` — `(N) merks` (`hasMany` / `belongsTo`)
-- `merks (1)` — `(N) tipe_hps` (`hasMany` / `belongsTo`)
-- `spareparts (M)` — `(N) tipe_hps` melalui `sparepart_tipe_hp` (`belongsToMany`)
-- `users (1)` — `(N) servis` sebagai `pelanggan_id`, `teknisi_id`, `admin_penerima_id` (`hasMany` / `belongsTo`)
-- `tipe_hps (1)` — `(N) servis` (`hasMany` / `belongsTo`)
-- `servis (1)` — `(N) servis_parts` (`hasMany` / `belongsTo`)
-- `spareparts (1)` — `(N) servis_parts` (`hasMany` / `belongsTo`)
-- `servis (1)` — `(N) pembayarans` (`hasMany` / `belongsTo`)
-- `users (1)` — `(N) pembayarans` sebagai `dicatat_oleh_id`
-- `servis (1)` — `(N) laporan_kerusakans` (`hasMany` / `belongsTo`)
+- `platforms (1)` — `(N) merks`
+- `merks (1)` — `(N) tipe_hps`
+- `spareparts (M)` — `(N) tipe_hps` melalui `sparepart_tipe_hp`
+- `users (1)` — `(N) servis` sebagai `pelanggan_id`, `teknisi_id`, `admin_penerima_id`
+- `tipe_hps (1)` — `(N) servis`
+- `servis (1)` — `(N) pengajuan_part_tambahans`
+- `pengajuan_part_tambahans (1)` — `(N) servis_parts`
+- `servis (1)` — `(N) servis_parts`
+- `spareparts (1)` — `(N) servis_parts`
+- `servis (1)` — `(N) pembayarans`
+- `servis (1)` — `(N) laporan_kerusakans`
+- `servis_parts (1)` — `(N) laporan_kerusakans`
 - `spareparts (1)` — `(N) laporan_kerusakans`
-- `users (1)` — `(N) laporan_kerusakans` sebagai `teknisi_id` dan `dilabeli_oleh_id`
+- `servis (1)` — `(N) qc_riwayats`
 - `servis (1)` — `(N) servis_tahap_logs`
 - `spareparts (1)` — `(N) mutasi_stoks`
-- `servis (1)` — `(N) mutasi_stoks`
 
 ---
 
@@ -275,113 +309,71 @@ Menyimpan pengaturan persentase aktif (hanya disalin ke servis baru).
 
 | Aturan Alur Bisnis | Disimpan / Ditegakkan Di |
 | --- | --- |
-| Role `admin`, `teknisi`, `pelanggan`; jabatan teknisi `Junior/Senior/Master` | Spatie `roles` + `model_has_roles`; kolom `users.jabatan` (tanpa kolom `role`/`permission` di `users`) |
-| Password sementara wajib diganti saat login pertama | Kolom `users.must_change_password` + Middleware `EnsurePasswordChanged` |
-| Nomor WhatsApp wajib untuk akun pelanggan | Kolom `users.whatsapp` + Form Request (`RegisterPelangganRequest`, Manajemen Akun) |
-| Kategori HP 3 tingkat; Merk bisa dinonaktifkan | Tabel `platforms` → `merks` (`merks.is_active`) → `tipe_hps` |
-| Tracking Cepat Guest hanya kode service & tahap | Query public hanya memilih `kode_service` & `tahap` (mengabaikan `deleted_at`) |
-| Urutan tahap utama & kembali ke Diagnosa (part tambahan / gagal QC) | Kolom `servis.tahap`, Service transisi tahap + `servis_tahap_logs` + `DB::transaction`/`lockForUpdate` |
-| Hapus struk (soft delete) hanya Admin di Proses Diagnosa dengan alasan | `servis.deleted_at` (`SoftDeletes`), `servis.alasan_hapus`, `servis.dihapus_oleh_id`, Policy + pengecekan `tahap === 'diagnosa'` |
-| Persetujuan Admin & Pelanggan + Diwakilkan Admin | `servis.keputusan_admin`, `keputusan_pelanggan`, `diwakilkan_admin` + Policy/Service |
-| Syarat masuk Perbaikan (DP diterima jika wajib + semua part sudah dikeluarkan) | Pengecekan atomik di Service dalam `DB::transaction` + `lockForUpdate` terhadap `servis.status_pembayaran` & `servis_parts.status_stok` |
-| Pelanggan tidak bisa batal setelah bayar DP | Pengecekan `servis.status_pembayaran !== 'dp'` & `pembayarans` di Service/Policy |
-| Pembatalan Admin mengembalikan DP & tidak masuk keuntungan/kerugian | `pembayarans` (`jenis = 'refund_dp'`), `servis.dibatalkan_oleh = 'admin'`, filter query laporan |
-| Pembatalan Pelanggan dengan biaya diagnosa dibagi sesuai komisi | `servis.biaya_diagnosa`, `pembayarans` (`jenis = 'biaya_diagnosa'`), snapshot komisi pada `servis` |
-| Laporan kerusakan memakai harga beli, label dikunci setelah Selesai | `laporan_kerusakans.harga_beli_snapshot`, `label`, `servis.tahap !== 'selesai'` di Policy/Service |
-| Part rusak tidak kembali ke stok siap jual; part batal layak kembali ke stok | `servis_parts.status_stok` (`dikembalikan` vs `rusak`) + `mutasi_stoks` dalam `DB::transaction` + `lockForUpdate` |
-| Garansi dihitung sejak unit diserahkan | `servis.garansi_nilai`, `garansi_satuan`, `garansi_mulai_at` |
-| Sisa potongan teknisi dibawa ke servis selesai berikutnya | `users.sisa_potongan` + `servis.potongan_sisa_lama` & `servis.sisa_potongan_baru` |
-| Hak lihat per tahap & privasi harga beli antar teknisi | Policy & View/Resource Transformer (kolom sensitif tidak dikirim ke view/API peran yang tidak berhak) |
+| Role `admin`, `teknisi`, `pelanggan`; jabatan teknisi `Junior/Senior/Master` | Spatie `roles` + `model_has_roles`; kolom `users.jabatan` |
+| Password sementara wajib diganti saat login pertama | `users.must_change_password` + Middleware `EnsurePasswordChanged` |
+| Nomor WhatsApp wajib untuk akun pelanggan | `users.whatsapp` + Form Request |
+| Kategori HP 3 tingkat; Merk bisa dinonaktifkan; penolakan penerimaan tidak disimpan | `platforms` → `merks.is_active` → `tipe_hps` |
+| Tracking Cepat Guest hanya kode service & tahap | Query public hanya memilih `kode_service` & `tahap` |
+| Diagnosa wajib minimal 1 sparepart; nominal DP wajib `> 0` & `<= total (part + jasa)` | Validasi Form Request & Service Diagnosa + `servis_parts` |
+| Pelanggan batal saat Diagnosa pertama (biaya Rp0, alasan wajib); tidak berlaku saat kembali karena part tambahan | `servis.sedang_part_tambahan === false`, `servis.tahap = 'batal'`, `alasan_batal`, `dibatalkan_oleh = 'pelanggan'` |
+| Hapus struk (soft delete) hanya Admin di Proses Diagnosa dengan alasan | `servis.deleted_at`, `alasan_hapus`, `dihapus_oleh_id`, Policy |
+| Part tambahan diajukan Teknisi dengan alasan → Diagnosa → Persetujuan; persetujuan awal tetap tersimpan; tanpa DP/biaya diagnosa tambahan | `pengajuan_part_tambahans` + `servis_parts.pengajuan_part_tambahan_id` + `servis.sedang_part_tambahan` |
+| Syarat masuk Perbaikan (DP diterima jika wajib + semua part sudah dikeluarkan) | Service dalam `DB::transaction` + `lockForUpdate` |
+| Pelanggan tidak bisa batal setelah bayar DP | Pengecekan `servis.status_pembayaran !== 'dp'` & `pembayarans` |
+| Satu laporan kerusakan hanya berisi 1 jenis sparepart (jumlah ≥ 1) dengan 1 label; part lain dibuat laporan terpisah; foto wajib | `laporan_kerusakans` (`sparepart_id`, `jumlah`, `label`, `kronologi`, `foto_path` not null) |
+| Stok pengganti boleh keluar sebelum label; QC mensyaratkan semua laporan berlabel & stok pengganti sudah keluar; stok tidak dikurangi dua kali | `laporan_kerusakans.status_penggantian`, `laporan_kerusakans.label`, `mutasi_stoks` (`keluar` part awal + `keluar` part pengganti), tanpa status `rusak` di `servis_parts` |
+| Riwayat QC (hasil, teknisi, waktu, catatan wajib jika gagal); checklist tidak disimpan | Tabel `qc_riwayats` + validasi Form Request |
+| Pembulatan integer rupiah (0,5 ke atas) untuk jasa, komisi, dan kerusakan | Helper/Service perhitungan integer: jasa dibulatkan 0,5 ke atas; teknisi dihitung dulu, layanan = total − teknisi |
+| Sisa potongan teknisi dibawa ke servis selesai berikutnya | `users.sisa_potongan` + `servis.potongan_sisa_lama` & `sisa_potongan_baru` |
 
 ---
 
 ## 5. Data yang Harus Disalin (Snapshot) & Riwayat yang Disimpan
 
-1. **Snapshot saat Pembuatan Servis (`servis`):**
-   - Menyalin seluruh persentase dari `pengaturan_persentases`: `persentase_jasa_snapshot`, `komisi_teknisi_snapshot`, `komisi_layanan_snapshot`, serta porsi `kr_teknisi_snapshot`/`kr_layanan_snapshot`, `kb_teknisi_snapshot`/`kb_layanan_snapshot`, `kk_teknisi_snapshot`/`kk_layanan_snapshot`. Perubahan pengaturan oleh Admin tidak memengaruhi servis yang sudah ada.
-2. **Snapshot pada Item Part Servis (`servis_parts`):**
-   - Menyalin `nama_part_snapshot`, `harga_beli_snapshot`, dan `harga_jual_snapshot` dari `spareparts` agar perubahan harga master sparepart di kemudian hari tidak mengubah tagihan maupun hitungan modal servis lama.
-3. **Snapshot pada Laporan Kerusakan (`laporan_kerusakans`):**
-   - Menyalin `harga_beli_snapshot`, `persen_teknisi_snapshot`, dan `persen_layanan_snapshot`, serta membekukan `nominal_teknisi` dan `nominal_layanan`.
-4. **Pembekuan Keuangan (`servis`):**
-   - Saat servis berstatus `selesai`, seluruh angka akhir (`total_part_jual`, `total_part_modal`, `biaya_jasa`, `total_tagihan`, `komisi_teknisi_bruto`, `tanggungan_kerusakan_teknisi`, `potongan_sisa_lama`, `komisi_teknisi_diterima`, `sisa_potongan_baru`, `tanggungan_kerusakan_layanan`, `hasil_layanan`, `keuangan_dibekukan_at`) dibekukan.
-5. **Riwayat Audit:**
-   - `pembayarans`: mencatat setiap pembayaran DP, pelunasan, biaya diagnosa, dan pengembalian DP.
-   - `servis_tahap_logs`: mencatat setiap perubahan tahap, gagal QC, pengajuan part tambahan, dan pembatalan.
-   - `mutasi_stoks`: mencatat setiap pergerakan stok keluar, kembali, rusak, dan penambahan stok.
+1. **Snapshot Persentase (`servis`):** menyalin seluruh persentase dari `pengaturan_persentases` saat servis dibuat.
+2. **Snapshot Part (`servis_parts`):** menyalin `nama_part_snapshot`, `harga_beli_snapshot`, dan `harga_jual_snapshot`.
+3. **Snapshot Kerusakan (`laporan_kerusakans`):** menyalin `harga_beli_snapshot`, `persen_teknisi_snapshot`, dan `persen_layanan_snapshot`, serta membekukan `total_kerugian_modal`, `nominal_teknisi`, dan `nominal_layanan`.
+4. **Pembekuan Keuangan (`servis`):** seluruh total part, jasa, tagihan, komisi, tanggungan kerusakan, sisa potongan, dan `hasil_layanan` dibekukan saat `selesai`.
+5. **Riwayat Audit:** `pembayarans`, `qc_riwayats`, `servis_tahap_logs`, dan `mutasi_stoks`.
 
 ---
 
 ## 6. Daftar Model, Factory, dan Seeder yang Dibutuhkan
 
-### Models (`app/Models/`):
-- `User` *(sudah ada)*
-- `PengaturanPersentase`
-- `Platform`
-- `Merk`
-- `TipeHp`
-- `Sparepart` *(dengan `SoftDeletes`)*
-- `Servis` *(dengan `SoftDeletes` + Enum casts untuk `tahap`, `status_pembayaran`, `kategori`, dll.)*
-- `ServisPart`
-- `Pembayaran`
-- `LaporanKerusakan`
-- `ServisTahapLog`
-- `MutasiStok`
-*(Tabel pivot `sparepart_tipe_hp` dan tabel bawaan Spatie/Laravel tidak dibuatkan model sendiri.)*
-
-### Factories (`database/factories/`):
-- `UserFactory` *(sudah ada, perlu tambah state jabatan teknisi jika diperlukan)*
-- `PlatformFactory`, `MerkFactory`, `TipeHpFactory`
-- `SparepartFactory`
-- `ServisFactory` *(dengan state tahap: `diagnosa()`, `persetujuan()`, `perbaikan()`, `qc()`, `penyerahan()`, `selesai()`, `batal()`)*
-- `ServisPartFactory`, `PembayaranFactory`, `LaporanKerusakanFactory`
-
-### Seeders (`database/seeders/`):
-- **Seeder Wajib (aman dijalankan berulang, tidak menimpa data yang diubah):**
-  - `RolePermissionSeeder` *(sudah ada)*
-  - `AdminAwalSeeder` *(sudah ada)*
-  - `PengaturanPersentaseSeeder` *(membuat baris awal `35%`, `75/25`, `KR 20/80`, `KB 50/50`, `KK 0/100` hanya jika tabel masih kosong)*
-  - `PlatformSeeder` *(opsional wajib: `Android`, `iOS` dengan `firstOrCreate`)*
-- **Seeder Demo (khusus lokal/testing, tidak dipanggil otomatis dari `DatabaseSeeder` produksi):**
-  - `DemoDataSeeder` *(contoh akun teknisi/pelanggan, merk/tipe HP, sparepart, dan contoh transaksi servis)*
+- **Models (`app/Models/`):** `User` *(ada)*, `PengaturanPersentase`, `Platform`, `Merk`, `TipeHp`, `Sparepart` (`SoftDeletes`), `Servis` (`SoftDeletes` + Enum casts), `PengajuanPartTambahan`, `ServisPart`, `Pembayaran`, `LaporanKerusakan`, `QcRiwayat`, `ServisTahapLog`, `MutasiStok`.
+- **Factories (`database/factories/`):** `UserFactory` *(ada)*, `PlatformFactory`, `MerkFactory`, `TipeHpFactory`, `SparepartFactory`, `ServisFactory` (state per tahap), `PengajuanPartTambahanFactory`, `ServisPartFactory`, `PembayaranFactory`, `LaporanKerusakanFactory`, `QcRiwayatFactory`.
+- **Seeders (`database/seeders/`):**
+  - Wajib: `RolePermissionSeeder` *(ada)*, `AdminAwalSeeder` *(ada)*, `PengaturanPersentaseSeeder`, `PlatformSeeder`.
+  - Demo (khusus lokal/testing): `DemoDataSeeder`.
 
 ---
 
 ## 7. Urutan Migration & Tahap Pembuatannya
 
-1. **Tahap 1–3 *(Sudah Ada)*:**
-   - `0001_01_01_000000_create_users_table`
-   - `0001_01_01_000001_create_cache_table`
-   - `0001_01_01_000002_create_jobs_table`
-   - `2026_12_01_000001_add_whatsapp_and_must_change_password_to_users_table`
-   - `2026_12_01_035336_create_permission_tables`
-2. **Tahap 4B / Tahap 5 (Manajemen Akun & Pengaturan Persentase):**
+1. **Tahap 1–3 *(Sudah Ada)*:** `users`, `cache`, `jobs`, `add_whatsapp_and_must_change_password_to_users_table`, `create_permission_tables`.
+2. **Tahap 4B *(Hanya Dokumen)*:** Penyusunan `docs/erd.md` (tanpa migration).
+3. **Tahap 5 (Master, Akun Teknisi, Pengaturan, & Mutasi Stok Awal):**
    - `add_jabatan_and_sisa_potongan_to_users_table`
    - `create_pengaturan_persentases_table`
-3. **Tahap 5 / Tahap 6 (Master Kategori HP & Stok Sparepart):**
    - `create_platforms_table`
    - `create_merks_table`
    - `create_tipe_hps_table`
    - `create_spareparts_table`
    - `create_sparepart_tipe_hp_table`
-   - `create_mutasi_stoks_table`
-4. **Tahap 6–7 (Penerimaan Servis, Tracking Cepat, & Diagnosa):**
+   - `create_mutasi_stoks_table` *(tanpa kolom `servis_id`)*
+4. **Tahap 6 (Seluruh Tabel Servis & Relasi `mutasi_stoks.servis_id`):**
    - `create_servis_table`
+   - `add_servis_id_to_mutasi_stoks_table` *(menambah `servis_id` nullable, FK → `servis.id`, `nullOnDelete`)*
+   - `create_pengajuan_part_tambahans_table`
    - `create_servis_parts_table`
    - `create_servis_tahap_logs_table`
-5. **Tahap 8–10 (Persetujuan, Pembayaran, Kerusakan, QC, & Selesai):**
    - `create_pembayarans_table`
    - `create_laporan_kerusakans_table`
+   - `create_qc_riwayats_table`
+5. **Tahap 7 dan Seterusnya:** Memakai tabel-tabel di atas untuk implementasi fitur tiap tahap.
 
 ---
 
-## 8. Hal yang Belum Jelas — Pertanyaan untuk Anda
+## 8. Hal yang Belum Jelas — Pertanyaan Terbuka
 
-Sebelum kita masuk ke migration dan implementasi backend, mohon konfirmasi hal-hal berikut:
-
-1. **Penentuan Nominal DP Wajib saat Diagnosa:** Apakah nominal DP wajib diisi bebas oleh Teknisi (sesuai desain `teknisi_diagnosa`), atau dihitung otomatis dari persentase tertentu (misalnya 50% seperti tampilan `admin_persetujuan`)?
-2. **Biaya Jasa jika Servis Tanpa Sparepart (`Tidak Membutuhkan Part`):** Rumus di `docs/alur-bisnis.md` adalah `Jasa = Total harga jual part disetujui × Persentase jasa`. Jika servis tidak menggunakan sparepart sama sekali, apakah biaya jasa otomatis `Rp0` atau ada input biaya jasa manual?
-3. **Pembulatan Biaya Jasa:** Kita sudah menetapkan pembulatan integer rupiah ke terdekat (`0,5` ke atas) dan untuk komisi/kerusakan: *hitung bagian teknisi dulu, layanan = total - teknisi*. Apakah perhitungan `Biaya Jasa = Total part × Persentase jasa` juga memakai pembulatan ke rupiah terdekat (`0,5` ke atas)?
-4. **Alur Input Part Tambahan:** Saat Teknisi mengajukan part tambahan di tahap Perbaikan dan servis kembali ke Diagnosa → Persetujuan, apakah Teknisi langsung mengisi part tambahannya saat mengajukan (lalu ditinjau di Diagnosa/Persetujuan), atau hanya menekan tombol kembali ke Diagnosa lalu mengisi part tambahan pada form Diagnosa?
-5. **Checklist QC:** Apakah daftar 6 poin checklist QC bersifat tetap di aplikasi/view, atau perlu disimpan per poin di database?
-6. **Penolakan Unit di Penerimaan:** Jika Admin menolak HP saat penerimaan (karena tipe tidak terdaftar atau sparepart kosong), apakah cukup tidak membuat data servis sama sekali, atau perlu disimpan log penolakannya?
+Seluruh 9 poin utama alur bisnis & struktur database sudah terkonfirmasi. Tidak ada hal ambigu yang tersisa untuk struktur ERD.

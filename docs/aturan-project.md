@@ -25,6 +25,7 @@ Project: **HidayahService** (website manajemen servis HP) menggunakan **Laravel 
 - Escape output dengan `{{ }}`; query binding atau Eloquent; `@csrf`; jangan matikan `PreventRequestForgery`; Policy untuk kepemilikan data; tanpa kredensial di kode.
 
 ## DATABASE (berlaku di setiap tahap yang menyentuh data)
+- Mulai Tahap 5, tabel, relasi, migration, model, factory, dan seeder mengikuti `docs/erd.md`. Rancangan tabel di Tahap 5 dan 6 diambil dari file itu. Jika perlu diubah, jelaskan alasannya, tunggu persetujuan, lalu perbarui `docs/erd.md`.
 - Rencana tahap wajib mendaftar migration, model, factory, dan seeder yang dibuat atau diubah. Buat hanya yang dibutuhkan tahap itu.
 - Migration: kolom, tipe, foreign key, index, unique, dan aturan hapus yang jelas; urutannya mengikuti relasi.
 - Model: relasi, `fillable`, `casts` (termasuk Enum), dan `SoftDeletes` jika diperlukan. Tabel pivot dan tabel bawaan paket tidak perlu model buatan sendiri jika tidak dibutuhkan.
@@ -35,7 +36,7 @@ Project: **HidayahService** (website manajemen servis HP) menggunakan **Laravel 
 
 ## INTEGRITAS DATA
 - Harga, total, komisi, tahap, dan pemilik data ditentukan server.
-- Uang disimpan sebagai integer rupiah. Bulatkan ke rupiah terdekat (0,5 ke atas) dengan perhitungan integer. Hitung bagian teknisi dulu; bagian layanan = total dikurangi bagian teknisi.
+- Uang disimpan sebagai integer rupiah. Jasa dan persentase dibulatkan ke rupiah terdekat (0,5 ke atas) dengan perhitungan integer. Hitung bagian teknisi dulu; bagian layanan = total dikurangi bagian teknisi.
 - Harga dan persentase disalin ke data servis. Pengaturan baru hanya berlaku untuk servis baru.
 - Stok, pembayaran, persetujuan, dan ganti tahap memakai `DB::transaction`, `lockForUpdate`, cek ulang syarat, dan cegah klik dobel.
 - Data yang tidak boleh dilihat suatu peran tidak dikirim ke view atau API.
@@ -49,4 +50,6 @@ Project: **HidayahService** (website manajemen servis HP) menggunakan **Laravel 
 - **Jadwal Paket:** Jangan pasang paket di Tahap 1. Laravel Breeze dipasang di Tahap 2; Spatie Laravel Permission dipasang di Tahap 3.
 - **Tailwind & Vite:** Targetkan tetap Tailwind v4 dan Vite 8; jelaskan risikonya di rencana Tahap 2. Jangan ubah versi tanpa izin.
 - **Tampilan & Font:** Font mengikuti `stitch-design/servishp_sistem_desain.md` (`Inter` dan `JetBrains Mono`). Jika desain Register belum ada, ikuti gaya Login dengan mengganti isian username menjadi email.
-- **Alur Tambahan:** Foto kondisi awal oleh Admin bersifat opsional. Part tambahan diajukan oleh Teknisi: kembali ke Diagnosa lalu Persetujuan, dengan mengikuti pengecualian di `docs/alur-bisnis.md`.
+- **Penerimaan & Diagnosa:** Foto kondisi awal oleh Admin bersifat opsional. Penolakan HP saat penerimaan tidak disimpan ke database. Diagnosa wajib minimal 1 sparepart (tidak ada opsi "Tidak Membutuhkan Part"). Jika DP wajib, nominal DP diisi Teknisi (`> 0` dan `<= total tagihan (part + jasa)`). Pelanggan batal saat Diagnosa pertama (sebelum dikonfirmasi) dicatat Admin sebagai Perbaikan Batal (biaya Rp0, alasan wajib); aturan ini tidak berlaku saat servis kembali ke Diagnosa karena part tambahan.
+- **Part Tambahan:** Di tahap Perbaikan, Teknisi mengajukan part tambahan dengan alasan, lalu tahap kembali ke Diagnosa untuk pengisian part, kemudian ke Persetujuan. Persetujuan awal tetap tersimpan; hanya tambahannya yang diputuskan. Tidak ada DP atau biaya diagnosa tambahan. Jika ditolak, ikuti `docs/alur-bisnis.md` termasuk pembatalan khusus.
+- **Kerusakan & QC:** Satu laporan kerusakan hanya berisi 1 jenis sparepart (jumlah minimal 1), dengan kronologi, foto, dan 1 label; part lain dibuat laporan terpisah walaupun dari kejadian yang sama, dan satu servis boleh punya banyak laporan. Diagnosa tetap boleh banyak sparepart. Stok pengganti kerusakan boleh dikeluarkan Admin sebelum laporan diberi label; syarat masuk QC tetap mewajibkan semua laporan berlabel dan stok pengganti sudah keluar. Item checklist QC tidak disimpan di database; sistem menyimpan riwayat tiap QC (hasil, teknisi, waktu, dan catatan yang wajib jika gagal).
