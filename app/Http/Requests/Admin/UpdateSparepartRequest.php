@@ -17,12 +17,13 @@ class UpdateSparepartRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nama' => ['required', 'string', 'max:150'],
+            'nama' => ['sometimes', 'required', 'string', 'max:150'],
             'harga_beli' => ['required', 'integer', 'min:0'],
             'harga_jual' => ['required', 'integer', 'min:0'],
-            'stok_minimum' => ['required', 'integer', 'min:0'],
-            'tipe_hp_ids' => ['required', 'array', 'min:1'],
+            'stok_minimum' => ['sometimes', 'required', 'integer', 'min:0'],
+            'tipe_hp_ids' => ['sometimes', 'required', 'array', 'min:1'],
             'tipe_hp_ids.*' => ['integer', 'exists:tipe_hps,id'],
+            'catatan_harga' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

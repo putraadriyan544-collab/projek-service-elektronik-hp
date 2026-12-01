@@ -9,6 +9,7 @@ use App\Enums\TahapServis;
 use App\Models\LaporanKerusakan;
 use App\Models\MutasiStok;
 use App\Models\Servis;
+use App\Models\ServisPart;
 use App\Models\Sparepart;
 use App\Models\User;
 use DomainException;
@@ -40,12 +41,18 @@ class PerbaikanServisService
 
                 /** @var Sparepart $sparepart */
                 $sparepart = Sparepart::query()->findOrFail((int) $data['sparepart_id']);
+                $servisPart = ServisPart::query()
+                    ->where('servis_id', $locked->id)
+                    ->where('sparepart_id', $sparepart->id)
+                    ->latest('id')
+                    ->first();
+
                 $jumlah = (int) $data['jumlah'];
-                $hargaBeli = $sparepart->harga_beli;
+                $hargaBeli = $servisPart ? $servisPart->harga_beli_snapshot : $sparepart->harga_beli;
 
                 return LaporanKerusakan::create([
                     'servis_id' => $locked->id,
-                    'servis_part_id' => null,
+                    'servis_part_id' => $servisPart?->id,
                     'sparepart_id' => $sparepart->id,
                     'teknisi_id' => $teknisi->id,
                     'jumlah' => $jumlah,

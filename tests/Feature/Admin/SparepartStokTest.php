@@ -3,7 +3,12 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\JenisMutasiStok;
+use App\Enums\StatusKeputusan;
+use App\Enums\StatusStokPart;
+use App\Enums\TahapServis;
 use App\Models\MutasiStok;
+use App\Models\Servis;
+use App\Models\ServisPart;
 use App\Models\Sparepart;
 use App\Models\TipeHp;
 use App\Models\User;
@@ -102,5 +107,64 @@ class SparepartStokTest extends TestCase
             ->assertRedirect(route('admin.stok-sparepart.index'));
 
         $this->assertSame(1, Sparepart::where('nama', 'Baterai Samsung Anti Duplikat')->count());
+    }
+
+    public function test_edit_harga_sparepart_tercatat_di_audit_log_dan_tidak_mengubah_struk_berjalan(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $sparepart = Sparepart::factory()->create([
+            'nama' => 'LCD OLED Test',
+            'harga_beli' => 200000,
+            'harga_jual' => 300000,
+            'stok' => 5,
+        ]);
+
+        // Servis berjalan sudah punya snapshot harga lama
+        $servis = Servis::factory()->create([
+            'tahap' => TahapServis::Persetujuan,
+            'keputusan_admin' => StatusKeputusan::Menunggu,
+            'keputusan_pelanggan' => StatusKeputusan::Menunggu,
+        ]);
+
+        $servisPart = ServisPart::query()->create([
+            'servis_id' => $servis->id,
+            'sparepart_id' => $sparepart->id,
+            'nama_part_snapshot' => $sparepart->nama,
+            'harga_beli_snapshot' => 200000,
+            'harga_jual_snapshot' => 300000,
+            'jumlah' => 1,
+            'is_tambahan' => false,
+            'status_persetujuan' => 'menunggu',
+            'status_stok' => StatusStokPart::BelumDikeluarkan,
+        ]);
+
+        // Admin mengubah harga beli & harga jual sparepart
+        $this->actingAs($admin)
+            ->put(route('admin.stok-sparepart.update', $sparepart), [
+                'harga_beli' => 250000,
+                'harga_jual' => 375000,
+                'catatan_harga' => 'Kenaikan harga supplier',
+            ])
+            ->assertRedirect(route('admin.stok-sparepart.index'));
+
+        $sparepart->refresh();
+        $this->assertSame(250000, $sparepart->harga_beli);
+        $this->assertSame(375000, $sparepart->harga_jual);
+
+        // Audit log perubahan harga tercatat
+        $this->assertDatabaseHas('riwayat_harga_spareparts', [
+            'sparepart_id' => $sparepart->id,
+            'harga_beli_lama' => 200000,
+            'harga_beli_baru' => 250000,
+            'harga_jual_lama' => 300000,
+            'harga_jual_baru' => 375000,
+            'user_id' => $admin->id,
+            'catatan' => 'Kenaikan harga supplier',
+        ]);
+
+        // Harga snapshot pada struk berjalan TIDAK ikut berubah
+        $servisPart->refresh();
+        $this->assertSame(200000, $servisPart->harga_beli_snapshot);
+        $this->assertSame(300000, $servisPart->harga_jual_snapshot);
     }
 }

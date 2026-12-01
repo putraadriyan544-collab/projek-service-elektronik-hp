@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreSparepartRequest;
 use App\Http\Requests\Admin\UpdateSparepartRequest;
 use App\Models\Merk;
 use App\Models\MutasiStok;
+use App\Models\RiwayatHargaSparepart;
 use App\Models\Sparepart;
 use App\Models\TipeHp;
 use App\Services\SparepartService;
@@ -48,10 +49,17 @@ class SparepartController extends Controller
             ->limit(15)
             ->get();
 
+        $riwayatHargaTerbaru = RiwayatHargaSparepart::query()
+            ->with(['sparepart', 'user'])
+            ->latest('created_at')
+            ->limit(15)
+            ->get();
+
         return view('admin.stok-sparepart.index', [
             'spareparts' => $spareparts,
             'merks' => $merks,
             'mutasiTerbaru' => $mutasiTerbaru,
+            'riwayatHargaTerbaru' => $riwayatHargaTerbaru,
             'search' => $search,
         ]);
     }
@@ -79,7 +87,7 @@ class SparepartController extends Controller
 
     public function update(UpdateSparepartRequest $request, Sparepart $sparepart): RedirectResponse
     {
-        $this->sparepartService->update($sparepart, $request->validated());
+        $this->sparepartService->update($sparepart, $request->validated(), $request->user());
 
         return redirect()
             ->route('admin.stok-sparepart.index')

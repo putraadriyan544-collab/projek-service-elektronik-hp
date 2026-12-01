@@ -150,18 +150,24 @@
                 </thead>
                 <tbody class="divide-y divide-outline-variant">
                     @forelse ($spareparts as $sparepart)
-                        <tr>
+                        <tr x-data="{ editingPrice: false }">
                             <td class="px-4 py-3 font-semibold">{{ $sparepart->nama }}</td>
                             <td class="px-4 py-3 text-xs">
                                 {{ $sparepart->tipeHps->map(fn ($t) => "{$t->merk->nama} {$t->nama}")->implode(', ') }}
                             </td>
-                            <td class="px-4 py-3 tabular-nums">Rp {{ number_format($sparepart->harga_beli, 0, ',', '.') }}</td>
-                            <td class="px-4 py-3 tabular-nums">Rp {{ number_format($sparepart->harga_jual, 0, ',', '.') }}</td>
+                            <td class="px-4 py-3 tabular-nums">
+                                <span x-show="!editingPrice">Rp {{ number_format($sparepart->harga_beli, 0, ',', '.') }}</span>
+                                <input x-show="editingPrice" x-cloak form="edit-harga-{{ $sparepart->id }}" type="number" name="harga_beli" min="0" value="{{ $sparepart->harga_beli }}" required class="w-28 rounded border border-outline-variant px-2 py-1 text-xs tabular-nums">
+                            </td>
+                            <td class="px-4 py-3 tabular-nums">
+                                <span x-show="!editingPrice">Rp {{ number_format($sparepart->harga_jual, 0, ',', '.') }}</span>
+                                <input x-show="editingPrice" x-cloak form="edit-harga-{{ $sparepart->id }}" type="number" name="harga_jual" min="0" value="{{ $sparepart->harga_jual }}" required class="w-28 rounded border border-outline-variant px-2 py-1 text-xs tabular-nums">
+                            </td>
                             <td class="px-4 py-3 font-semibold tabular-nums {{ $sparepart->stok <= $sparepart->stok_minimum ? 'text-warning' : 'text-success' }}">
                                 {{ $sparepart->stok }}
                             </td>
                             <td class="px-4 py-3">
-                                <form method="POST" action="{{ route('admin.stok-sparepart.mutasi.store', $sparepart) }}" class="flex flex-wrap items-center gap-1.5">
+                                <form x-show="!editingPrice" method="POST" action="{{ route('admin.stok-sparepart.mutasi.store', $sparepart) }}" class="flex flex-wrap items-center gap-1.5">
                                     @csrf
                                     <select name="jenis" class="rounded border border-outline-variant px-2 py-1 text-xs">
                                         <option value="masuk">Masuk</option>
@@ -171,13 +177,25 @@
                                     <input type="text" name="catatan" required placeholder="Catatan" class="w-28 rounded border border-outline-variant px-2 py-1 text-xs">
                                     <button type="submit" class="px-2.5 py-1 rounded bg-primary text-on-primary text-xs font-semibold">Simpan</button>
                                 </form>
+
+                                <form x-show="editingPrice" x-cloak id="edit-harga-{{ $sparepart->id }}" method="POST" action="{{ route('admin.stok-sparepart.update', $sparepart) }}" class="flex flex-wrap items-center gap-1.5">
+                                    @csrf
+                                    @method('PUT')
+                                    <input type="text" name="catatan_harga" placeholder="Alasan ubah harga (opsional)" class="w-40 rounded border border-outline-variant px-2 py-1 text-xs">
+                                    <button type="submit" class="px-2.5 py-1 rounded bg-success text-on-success text-xs font-semibold">Simpan Harga</button>
+                                    <button type="button" @click="editingPrice = false" class="px-2 py-1 rounded border border-outline-variant text-xs font-semibold text-on-surface-variant">Batal</button>
+                                    <span class="w-full text-[11px] text-on-surface-variant">Hanya berlaku untuk servis baru; struk berjalan tetap memakai harga snapshot.</span>
+                                </form>
                             </td>
                             <td class="px-4 py-3">
-                                <form method="POST" action="{{ route('admin.stok-sparepart.destroy', $sparepart) }}" onsubmit="return confirm('Arsipkan sparepart {{ addslashes($sparepart->nama) }}?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-xs font-semibold text-error hover:underline">Hapus</button>
-                                </form>
+                                <div class="flex items-center gap-3">
+                                    <button type="button" x-show="!editingPrice" @click="editingPrice = true" class="text-xs font-semibold text-primary hover:underline">Edit Harga</button>
+                                    <form method="POST" action="{{ route('admin.stok-sparepart.destroy', $sparepart) }}" onsubmit="return confirm('Arsipkan sparepart {{ addslashes($sparepart->nama) }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-xs font-semibold text-error hover:underline">Hapus</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -224,6 +242,44 @@
                     @empty
                         <tr>
                             <td colspan="7" class="py-4 text-center text-on-surface-variant">Belum ada mutasi stok.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="rounded-xl bg-white border border-outline-variant p-5 flex flex-col gap-3">
+        <h2 class="text-base font-semibold text-on-surface">Riwayat Perubahan Harga Terbaru</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="border-b border-outline-variant text-on-surface-variant">
+                    <tr>
+                        <th class="py-2 pr-3">Waktu</th>
+                        <th class="py-2 pr-3">Sparepart</th>
+                        <th class="py-2 pr-3">Harga Beli (Lama → Baru)</th>
+                        <th class="py-2 pr-3">Harga Jual (Lama → Baru)</th>
+                        <th class="py-2 pr-3">Oleh</th>
+                        <th class="py-2">Catatan</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+                    @forelse ($riwayatHargaTerbaru as $riwayat)
+                        <tr>
+                            <td class="py-2 pr-3">{{ $riwayat->created_at?->format('d/m/Y H:i') }}</td>
+                            <td class="py-2 pr-3 font-semibold">{{ $riwayat->sparepart?->nama }}</td>
+                            <td class="py-2 pr-3 tabular-nums">
+                                Rp {{ number_format($riwayat->harga_beli_lama, 0, ',', '.') }} → Rp {{ number_format($riwayat->harga_beli_baru, 0, ',', '.') }}
+                            </td>
+                            <td class="py-2 pr-3 tabular-nums">
+                                Rp {{ number_format($riwayat->harga_jual_lama, 0, ',', '.') }} → Rp {{ number_format($riwayat->harga_jual_baru, 0, ',', '.') }}
+                            </td>
+                            <td class="py-2 pr-3">{{ $riwayat->user?->name }}</td>
+                            <td class="py-2">{{ $riwayat->catatan ?: '—' }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="py-4 text-center text-on-surface-variant">Belum ada perubahan harga sparepart.</td>
                         </tr>
                     @endforelse
                 </tbody>

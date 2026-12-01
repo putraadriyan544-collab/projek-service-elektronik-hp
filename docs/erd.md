@@ -282,6 +282,17 @@ Menyimpan riwayat tiap pemeriksaan QC (item checklist QC tidak disimpan di datab
 - `catatan`: `text`, nullable
 - `created_at`: `timestamp`, not null
 
+#### 15. `riwayat_harga_spareparts`
+- `id`: `bigint unsigned`, PK
+- `sparepart_id`: `bigint unsigned`, not null, FK → `spareparts.id` (`cascadeOnDelete`)
+- `harga_beli_lama`: `integer unsigned`, not null
+- `harga_beli_baru`: `integer unsigned`, not null
+- `harga_jual_lama`: `integer unsigned`, not null
+- `harga_jual_baru`: `integer unsigned`, not null
+- `user_id`: `bigint unsigned`, not null, FK → `users.id` (`restrictOnDelete`)
+- `catatan`: `varchar(255)`, nullable
+- `created_at`: `timestamp`, not null
+
 ---
 
 ## 3. Relasi Antar Tabel & Kardinalitas
