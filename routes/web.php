@@ -43,9 +43,14 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::get('/laporan', fn () => view('teknisi.laporan.index'))->name('laporan.index');
     });
 
-    Route::get('/pelanggan/dashboard', fn () => view('pelanggan.dashboard'))
-        ->middleware('role:pelanggan')
-        ->name('pelanggan.dashboard');
+    Route::prefix('pelanggan')->name('pelanggan.')->middleware('role:pelanggan')->group(function () {
+        Route::get('/dashboard', fn () => view('pelanggan.dashboard'))->name('dashboard');
+        Route::get('/servis/diagnosa', fn () => view('pelanggan.servis.diagnosa'))->name('servis.diagnosa');
+        Route::get('/servis/persetujuan', fn () => view('pelanggan.servis.persetujuan'))->name('servis.persetujuan');
+        Route::get('/servis/perbaikan-qc', fn () => view('pelanggan.servis.perbaikan-qc'))->name('servis.perbaikan-qc');
+        Route::get('/servis/penyerahan', fn () => view('pelanggan.servis.penyerahan'))->name('servis.penyerahan');
+        Route::get('/servis/batal', fn () => view('pelanggan.servis.batal'))->name('servis.batal');
+    });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
