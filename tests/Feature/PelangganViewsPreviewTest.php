@@ -19,10 +19,10 @@ class PelangganViewsPreviewTest extends TestCase
         $routes = [
             '/pelanggan/dashboard',
             "/pelanggan/servis/{$servis->id}/diagnosa",
-            '/pelanggan/servis/persetujuan',
+            "/pelanggan/servis/{$servis->id}/persetujuan",
             '/pelanggan/servis/perbaikan-qc',
             '/pelanggan/servis/penyerahan',
-            '/pelanggan/servis/batal',
+            "/pelanggan/servis/{$servis->id}/batal",
         ];
 
         foreach ($routes as $uri) {
@@ -39,10 +39,10 @@ class PelangganViewsPreviewTest extends TestCase
         $routes = [
             '/pelanggan/dashboard',
             "/pelanggan/servis/{$servis->id}/diagnosa",
-            '/pelanggan/servis/persetujuan',
+            "/pelanggan/servis/{$servis->id}/persetujuan",
             '/pelanggan/servis/perbaikan-qc',
             '/pelanggan/servis/penyerahan',
-            '/pelanggan/servis/batal',
+            "/pelanggan/servis/{$servis->id}/batal",
         ];
 
         foreach ($routes as $uri) {

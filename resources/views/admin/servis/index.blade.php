@@ -48,7 +48,13 @@
                             <td class="px-4 py-3">{{ $servis->status_pembayaran->label() }}</td>
                             <td class="px-4 py-3 space-x-2">
                                 <a href="{{ route('admin.servis.struk-awal', $servis) }}" class="text-xs font-semibold text-primary hover:underline">Struk Awal</a>
-                                <a href="{{ route('admin.servis.diagnosa', $servis) }}" class="text-xs font-semibold text-on-surface-variant hover:underline">Detail</a>
+                                @if ($servis->tahap === \App\Enums\TahapServis::Diagnosa)
+                                    <a href="{{ route('admin.servis.diagnosa', $servis) }}" class="text-xs font-semibold text-on-surface-variant hover:underline">Diagnosa</a>
+                                @elseif ($servis->tahap === \App\Enums\TahapServis::Persetujuan)
+                                    <a href="{{ route('admin.servis.persetujuan', $servis) }}" class="text-xs font-semibold text-warning hover:underline">Persetujuan</a>
+                                @elseif ($servis->tahap === \App\Enums\TahapServis::Batal)
+                                    <a href="{{ route('admin.servis.batal', $servis) }}" class="text-xs font-semibold text-error hover:underline">Struk Batal</a>
+                                @endif
                             </td>
                         </tr>
                     @empty

@@ -11,7 +11,7 @@
 | Tahap 6 | Fondasi servis | Selesai |
 | Tahap 7 | Penerimaan, struk, tracking | Selesai |
 | Tahap 8 | Diagnosa | Selesai |
-| Tahap 9 | Persetujuan, DP, stok, batal | Belum |
+| Tahap 9 | Persetujuan, DP, stok, batal | Selesai |
 | Tahap 10 | Perbaikan dan kerusakan | Belum |
 | Tahap 11 | QC, penyerahan, pembayaran | Belum |
 | Tahap 12 | Keuangan dan laporan | Belum |

@@ -22,6 +22,10 @@
                         <div class="flex justify-end">
                             <a href="{{ route('pelanggan.servis.diagnosa', $servis) }}" class="text-xs font-semibold text-primary hover:underline">Lihat Detail</a>
                         </div>
+                    @elseif ($servis->tahap === \App\Enums\TahapServis::Persetujuan)
+                        <div class="flex justify-end">
+                            <a href="{{ route('pelanggan.servis.persetujuan', $servis) }}" class="text-xs font-semibold text-primary hover:underline">Tinjau & Putuskan</a>
+                        </div>
                     @endif
                 </article>
             @empty
@@ -44,7 +48,12 @@
                         </div>
                         <p class="mt-1 text-sm font-semibold">{{ $servis->tipeHp?->merk?->nama }} {{ $servis->tipeHp?->nama }}</p>
                     </div>
-                    <span class="text-xs text-on-surface-variant">{{ $servis->status_pembayaran->label() }}</span>
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs text-on-surface-variant">{{ $servis->status_pembayaran->label() }}</span>
+                        @if ($servis->tahap === \App\Enums\TahapServis::Batal)
+                            <a href="{{ route('pelanggan.servis.batal', $servis) }}" class="text-xs font-semibold text-primary hover:underline">Lihat Detail Batal</a>
+                        @endif
+                    </div>
                 </article>
             @empty
                 <div class="rounded-xl bg-white border border-outline-variant p-6 text-center text-sm text-on-surface-variant">

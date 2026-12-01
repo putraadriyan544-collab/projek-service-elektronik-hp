@@ -42,4 +42,15 @@ class ServisController extends Controller
             'servis' => $servis,
         ]);
     }
+
+    public function showBatal(Servis $servis): View
+    {
+        Gate::authorize('view', $servis);
+
+        $servis->load(['pelanggan', 'tipeHp.merk.platform', 'parts', 'pembayarans']);
+
+        return view('pelanggan.servis.batal', [
+            'servis' => $servis,
+        ]);
+    }
 }

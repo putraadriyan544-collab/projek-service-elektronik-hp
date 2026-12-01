@@ -19,7 +19,7 @@ class TeknisiViewsPreviewTest extends TestCase
         $routes = [
             '/teknisi/dashboard',
             "/teknisi/servis/{$servis->id}/diagnosa",
-            '/teknisi/servis/persetujuan',
+            "/teknisi/servis/{$servis->id}/persetujuan",
             '/teknisi/servis/perbaikan',
             '/teknisi/servis/qc-penyerahan',
             '/teknisi/laporan',
@@ -39,7 +39,7 @@ class TeknisiViewsPreviewTest extends TestCase
         $routes = [
             '/teknisi/dashboard',
             "/teknisi/servis/{$servis->id}/diagnosa",
-            '/teknisi/servis/persetujuan',
+            "/teknisi/servis/{$servis->id}/persetujuan",
             '/teknisi/servis/perbaikan',
             '/teknisi/servis/qc-penyerahan',
             '/teknisi/laporan',

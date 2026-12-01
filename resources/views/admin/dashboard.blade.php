@@ -81,7 +81,7 @@
                             <td class="py-3 pr-3 font-mono font-semibold">SRV-2026-0045</td>
                             <td class="py-3 pr-3">Apple iPhone 13 • Rina Wijaya</td>
                             <td class="py-3 pr-3"><x-status-badge variant="warning" icon="pending_actions" label="Persetujuan" /></td>
-                            <td class="py-3"><a href="{{ route('admin.servis.persetujuan') }}" class="text-xs font-semibold text-primary hover:underline">Tinjau</a></td>
+                            <td class="py-3"><a href="{{ route('admin.servis.index', ['tahap' => 'persetujuan']) }}" class="text-xs font-semibold text-primary hover:underline">Tinjau</a></td>
                         </tr>
                         <tr>
                             <td class="py-3 pr-3 font-mono font-semibold">SRV-2026-0042</td>

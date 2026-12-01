@@ -22,6 +22,12 @@
                             Kerjakan Diagnosa
                         </a>
                     </div>
+                @elseif ($item->tahap === \App\Enums\TahapServis::Persetujuan)
+                    <div class="flex justify-end">
+                        <a href="{{ route('teknisi.servis.persetujuan', $item) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface hover:bg-surface-low">
+                            Lihat Persetujuan
+                        </a>
+                    </div>
                 @endif
             </article>
         @empty
