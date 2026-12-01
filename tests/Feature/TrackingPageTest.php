@@ -18,8 +18,6 @@ class TrackingPageTest extends TestCase
             ->assertOk()
             ->assertSee('Tracking Cepat')
             ->assertSee('Kode Service')
-            ->assertSee('Tahap Perbaikan')
-            ->assertSee('Kode service tidak ditemukan')
             ->assertDontSee('Manajemen Akun')
             ->assertDontSee('Daftar Tugas')
             ->assertDontSee('Servis Saya');

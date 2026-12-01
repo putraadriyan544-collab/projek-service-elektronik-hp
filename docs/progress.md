@@ -9,7 +9,7 @@
 | Tahap 4B | Rancangan ERD dan tabel | Selesai |
 | Tahap 5 | Data utama | Selesai |
 | Tahap 6 | Fondasi servis | Selesai |
-| Tahap 7 | Penerimaan, struk, tracking | Belum |
+| Tahap 7 | Penerimaan, struk, tracking | Selesai |
 | Tahap 8 | Diagnosa | Belum |
 | Tahap 9 | Persetujuan, DP, stok, batal | Belum |
 | Tahap 10 | Perbaikan dan kerusakan | Belum |

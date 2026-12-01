@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Servis;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -15,11 +16,13 @@ class AdminViewsPreviewTest extends TestCase
      */
     private function adminRoutes(): array
     {
+        $servis = Servis::factory()->create();
+
         return [
             '/admin/dashboard',
             '/admin/servis',
             '/admin/servis/penerimaan',
-            '/admin/servis/struk-awal',
+            "/admin/servis/{$servis->id}/struk-awal",
             '/admin/servis/diagnosa',
             '/admin/servis/persetujuan',
             '/admin/servis/part-tambahan',

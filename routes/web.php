@@ -4,29 +4,41 @@ use App\Http\Controllers\Admin\AkunController;
 use App\Http\Controllers\Admin\KategoriHpController;
 use App\Http\Controllers\Admin\MerkController;
 use App\Http\Controllers\Admin\PengaturanPersentaseController;
+use App\Http\Controllers\Admin\ResetPasswordPelangganController;
+use App\Http\Controllers\Admin\ServisController as AdminServisController;
 use App\Http\Controllers\Admin\SparepartController;
 use App\Http\Controllers\Admin\StokMutasiController;
+use App\Http\Controllers\Admin\StrukAwalController;
 use App\Http\Controllers\Admin\TipeHpController;
 use App\Http\Controllers\Admin\ToggleMerkStatusController;
 use App\Http\Controllers\DashboardRedirectController;
+use App\Http\Controllers\Pelanggan\ServisController as PelangganServisController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ServisFotoAwalController;
+use App\Http\Controllers\Teknisi\TugasController;
+use App\Http\Controllers\TrackingController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('tracking.index'))->name('home');
-Route::get('/tracking', fn () => view('tracking.index'))->name('tracking.index');
+Route::get('/', TrackingController::class)->name('home');
+Route::get('/tracking', TrackingController::class)->name('tracking.index');
 
 Route::get('/dashboard', DashboardRedirectController::class)
     ->middleware(['auth', 'password.changed'])
     ->name('dashboard');
 
 Route::middleware(['auth', 'password.changed'])->group(function () {
+    Route::get('/servis/{servis}/foto-awal', ServisFotoAwalController::class)->name('servis.foto-awal');
+
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
         Route::get('/dashboard', fn () => view('admin.dashboard'))->name('dashboard');
 
         Route::prefix('servis')->name('servis.')->group(function () {
-            Route::get('/', fn () => view('admin.servis.index'))->name('index');
-            Route::get('/penerimaan', fn () => view('admin.servis.create'))->name('create');
-            Route::get('/struk-awal', fn () => view('admin.servis.struk-awal'))->name('struk-awal');
+            Route::get('/', [AdminServisController::class, 'index'])->name('index');
+            Route::get('/penerimaan', [AdminServisController::class, 'create'])->name('create');
+            Route::post('/penerimaan', [AdminServisController::class, 'store'])->name('store');
+            Route::get('/{servis}/struk-awal', [StrukAwalController::class, 'show'])->name('struk-awal');
+            Route::post('/{servis}/reset-password-pelanggan', ResetPasswordPelangganController::class)->name('reset-password-pelanggan');
+
             Route::get('/diagnosa', fn () => view('admin.servis.diagnosa'))->name('diagnosa');
             Route::get('/persetujuan', fn () => view('admin.servis.persetujuan'))->name('persetujuan');
             Route::get('/part-tambahan', fn () => view('admin.servis.part-tambahan'))->name('part-tambahan');
@@ -53,7 +65,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     });
 
     Route::prefix('teknisi')->name('teknisi.')->middleware('role:teknisi')->group(function () {
-        Route::get('/dashboard', fn () => view('teknisi.dashboard'))->name('dashboard');
+        Route::get('/dashboard', [TugasController::class, 'index'])->name('dashboard');
         Route::get('/servis/diagnosa', fn () => view('teknisi.servis.diagnosa'))->name('servis.diagnosa');
         Route::get('/servis/persetujuan', fn () => view('teknisi.servis.persetujuan'))->name('servis.persetujuan');
         Route::get('/servis/perbaikan', fn () => view('teknisi.servis.perbaikan'))->name('servis.perbaikan');
@@ -62,7 +74,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     });
 
     Route::prefix('pelanggan')->name('pelanggan.')->middleware('role:pelanggan')->group(function () {
-        Route::get('/dashboard', fn () => view('pelanggan.dashboard'))->name('dashboard');
+        Route::get('/dashboard', [PelangganServisController::class, 'index'])->name('dashboard');
         Route::get('/servis/diagnosa', fn () => view('pelanggan.servis.diagnosa'))->name('servis.diagnosa');
         Route::get('/servis/persetujuan', fn () => view('pelanggan.servis.persetujuan'))->name('servis.persetujuan');
         Route::get('/servis/perbaikan-qc', fn () => view('pelanggan.servis.perbaikan-qc'))->name('servis.perbaikan-qc');
