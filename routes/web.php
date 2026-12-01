@@ -4,9 +4,8 @@ use App\Http\Controllers\DashboardRedirectController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', fn () => view('tracking.index'))->name('home');
+Route::get('/tracking', fn () => view('tracking.index'))->name('tracking.index');
 
 Route::get('/dashboard', DashboardRedirectController::class)
     ->middleware(['auth', 'password.changed'])
