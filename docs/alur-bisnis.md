@@ -54,14 +54,10 @@ Part tambahan mengembalikan servis ke Diagnosa. Pembatalan khusus saat Perbaikan
 
 Teknisi wajib mengisi minimal 1 sparepart, jumlah (harga jual), deskripsi jujur, kebutuhan penggantian, foto, DP (wajib/tidak; jika wajib, nominal diisi teknisi lebih dari 0 dan tidak melebihi total tagihan part + jasa), biaya diagnosa (ada/tidak, dan nominal), serta estimasi garansi. Tidak ada opsi "Tidak Membutuhkan Part". Tombol **Konfirmasi Diagnosa** memindahkan servis ke Persetujuan.
 
-**Pelanggan batal saat Diagnosa pertama (sebelum dikonfirmasi):**
-
-- Admin mencatatnya sebagai **Perbaikan Batal** dengan biaya Rp0 dan alasan wajib diisi (masuk laporan servis batal).
-- Aturan ini **tidak berlaku** saat servis kembali ke Diagnosa karena pengajuan part tambahan.
-
 **Hapus struk (soft delete):**
 
-- Hanya admin yang bisa menghapus, dan hanya selama tahap Proses Diagnosa.
+- Hanya admin yang bisa menghapus, dan hanya saat **Diagnosa pertama** (sebelum pernah sampai Persetujuan). Jika pelanggan minta batal pada masa ini, admin memakai Hapus Struk.
+- Servis yang kembali ke Diagnosa karena part tambahan **tidak bisa dihapus** (hanya bisa batal sesuai aturan pembatalan khusus atau lanjut).
 - Ada konfirmasi sebelum hapus, dan alasan wajib diisi.
 - Struk hilang dari tampilan admin, teknisi, pelanggan, dan tracking Guest, tetapi datanya tetap tersimpan.
 - Tidak masuk laporan keuangan atau laporan servis batal.

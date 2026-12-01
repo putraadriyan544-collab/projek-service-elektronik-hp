@@ -1,92 +1,164 @@
 <x-teknisi-layout title="Diagnosa Teknisi — HidayahService">
     <x-slot name="header">
         <div>
-            <span class="font-mono text-xs font-semibold text-on-surface-variant">SRV-2026-0061</span>
-            <h1 class="text-xl font-bold text-on-surface">Diagnosa Unit — Samsung Galaxy A54 5G</h1>
+            <span class="font-mono text-xs font-semibold text-on-surface-variant">{{ $servis->kode_service }}</span>
+            <h1 class="text-xl font-bold text-on-surface">
+                Diagnosa Unit — {{ $servis->tipeHp?->merk?->nama }} {{ $servis->tipeHp?->nama }}
+            </h1>
         </div>
-        <x-status-badge variant="info" icon="troubleshoot" label="Proses Diagnosa" />
+        <x-status-badge variant="info" icon="troubleshoot" :label="$servis->tahap->label()" />
     </x-slot>
 
-    <x-prototype-notice />
+    @if ($errors->any())
+        <div class="rounded-lg border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
+            <ul class="list-disc pl-5 space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     <article class="rounded-xl bg-white border border-outline-variant p-6 flex flex-col gap-3 text-sm">
         <h2 class="text-base font-semibold text-on-surface">Informasi Penerimaan Unit</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
                 <span class="text-xs font-semibold text-on-surface-variant">Keluhan Pelanggan</span>
-                <p class="mt-1 text-on-surface">Layar berkedip dan tidak bisa disentuh setelah terjatuh.</p>
+                <p class="mt-1 text-on-surface">{{ $servis->keluhan }}</p>
             </div>
             <div>
                 <span class="text-xs font-semibold text-on-surface-variant">Kondisi Fisik Unit</span>
-                <p class="mt-1 text-on-surface">Bezel kiri bawah ada goresan, layar retak di sudut kanan atas.</p>
+                <p class="mt-1 text-on-surface">{{ $servis->kondisi_awal }}</p>
             </div>
             <div>
                 <span class="text-xs font-semibold text-on-surface-variant">Catatan Admin</span>
-                <p class="mt-1 text-on-surface">Prioritaskan pengecekan konektor fleksibel layar terlebih dahulu.</p>
+                <p class="mt-1 text-on-surface">{{ $servis->catatan_admin ?: '—' }}</p>
             </div>
             <div>
                 <span class="text-xs font-semibold text-on-surface-variant">Foto Kondisi Awal</span>
-                <p class="mt-1 text-xs font-mono text-on-surface-variant">foto_awal_a54_01.jpg (jika diunggah Admin)</p>
+                @if ($servis->foto_awal_path)
+                    <p class="mt-1">
+                        <a href="{{ route('servis.foto-awal', $servis) }}" target="_blank" class="text-xs font-semibold text-primary hover:underline">
+                            Lihat Foto Kondisi Awal (Privat)
+                        </a>
+                    </p>
+                @else
+                    <p class="mt-1 text-xs text-on-surface-variant">Tidak ada foto awal</p>
+                @endif
             </div>
         </div>
     </article>
 
-    <article class="rounded-xl bg-white border border-outline-variant p-6 flex flex-col gap-4">
-        <h2 class="text-base font-semibold text-on-surface">Form Hasil Diagnosa</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="md:col-span-2">
-                <label class="block text-xs font-semibold text-on-surface">Pilih Sparepart (Harga Jual)</label>
-                <select disabled class="mt-1 block w-full rounded-lg border border-outline-variant bg-surface-low px-3 py-2 text-sm">
-                    <option>LCD AMOLED Galaxy A54 — Harga Jual Rp 850.000</option>
-                    <option>Baterai Samsung A54 — Harga Jual Rp 280.000</option>
-                    <option>Tidak Membutuhkan Part</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-on-surface">Jumlah</label>
-                <input type="number" disabled value="1" class="mt-1 block w-full rounded-lg border border-outline-variant bg-surface-low px-3 py-2 text-sm">
-            </div>
+    <form
+        method="POST"
+        action="{{ route('teknisi.servis.diagnosa.store', $servis) }}"
+        enctype="multipart/form-data"
+        class="rounded-xl bg-white border border-outline-variant p-6 flex flex-col gap-5"
+        x-data="{
+            rows: [{ sparepart_id: '', jumlah: 1 }],
+            wajibDp: '{{ old('wajib_dp', '0') }}',
+            adaBiayaDiagnosa: '{{ old('ada_biaya_diagnosa', '0') }}'
+        }"
+    >
+        @csrf
+
+        <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold text-on-surface">Form Hasil Diagnosa (Wajib Minimal 1 Sparepart)</h2>
+            <button
+                type="button"
+                @click="rows.push({ sparepart_id: '', jumlah: 1 })"
+                class="px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-semibold text-primary hover:bg-surface-low"
+            >
+                + Tambah Sparepart
+            </button>
+        </div>
+
+        <div class="space-y-3">
+            <template x-for="(row, idx) in rows" :key="idx">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-semibold text-on-surface">Sparepart (Harga Jual)</label>
+                        <select :name="`parts[${idx}][sparepart_id]`" x-model="row.sparepart_id" required class="mt-1 block w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm">
+                            <option value="">-- Pilih Sparepart --</option>
+                            @foreach ($spareparts as $part)
+                                <option value="{{ $part->id }}">
+                                    {{ $part->nama }} — Rp {{ number_format($part->harga_jual, 0, ',', '.') }} (Stok: {{ $part->stok }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-on-surface">Jumlah</label>
+                        <input :name="`parts[${idx}][jumlah]`" x-model="row.jumlah" type="number" min="1" required class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <button
+                            type="button"
+                            x-show="rows.length > 1"
+                            @click="rows.splice(idx, 1)"
+                            class="px-3 py-2 rounded-lg border border-error/30 text-xs font-semibold text-error hover:bg-error-container"
+                        >
+                            Hapus Baris
+                        </button>
+                    </div>
+                </div>
+            </template>
         </div>
 
         <div>
-            <label class="block text-xs font-semibold text-on-surface">Deskripsi Jujur & Kebutuhan Penggantian</label>
-            <textarea rows="3" disabled class="mt-1 block w-full rounded-lg border border-outline-variant bg-surface-low px-3 py-2 text-sm" placeholder="Konektor fleksibel aman, namun panel LCD retak di lapisan dalam sehingga harus ganti 1 set LCD AMOLED."></textarea>
+            <label for="deskripsi_diagnosa" class="block text-xs font-semibold text-on-surface">Deskripsi Jujur & Kebutuhan Penggantian</label>
+            <textarea id="deskripsi_diagnosa" name="deskripsi_diagnosa" rows="3" required class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">{{ old('deskripsi_diagnosa') }}</textarea>
         </div>
 
         <div>
-            <label class="block text-xs font-semibold text-on-surface">Foto Hasil Diagnosa</label>
-            <input type="file" disabled class="mt-1 block w-full text-sm text-on-surface-variant">
+            <label for="fotos" class="block text-xs font-semibold text-on-surface">Foto Hasil Diagnosa (Boleh Lebih dari 1, Opsional)</label>
+            <input id="fotos" name="fotos[]" type="file" multiple accept="image/*" class="mt-1 block w-full text-sm text-on-surface-variant">
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2">
+                <label class="block text-xs font-semibold text-on-surface">DP Wajib?</label>
+                <div class="flex gap-4 text-sm">
+                    <label class="inline-flex items-center gap-2"><input type="radio" name="wajib_dp" value="1" x-model="wajibDp"> Ya</label>
+                    <label class="inline-flex items-center gap-2"><input type="radio" name="wajib_dp" value="0" x-model="wajibDp"> Tidak</label>
+                </div>
+                <div x-show="wajibDp === '1'">
+                    <label for="nominal_dp" class="block text-xs font-semibold text-on-surface">Nominal DP (Rp)</label>
+                    <input id="nominal_dp" name="nominal_dp" type="number" min="1" value="{{ old('nominal_dp') }}" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-xs font-semibold text-on-surface">Ada Biaya Diagnosa (jika batal)?</label>
+                <div class="flex gap-4 text-sm">
+                    <label class="inline-flex items-center gap-2"><input type="radio" name="ada_biaya_diagnosa" value="1" x-model="adaBiayaDiagnosa"> Ya</label>
+                    <label class="inline-flex items-center gap-2"><input type="radio" name="ada_biaya_diagnosa" value="0" x-model="adaBiayaDiagnosa"> Tidak</label>
+                </div>
+                <div x-show="adaBiayaDiagnosa === '1'">
+                    <label for="biaya_diagnosa" class="block text-xs font-semibold text-on-surface">Nominal Biaya Diagnosa (Rp)</label>
+                    <input id="biaya_diagnosa" name="biaya_diagnosa" type="number" min="1" value="{{ old('biaya_diagnosa') }}" class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
+                </div>
+            </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-                <label class="block text-xs font-semibold text-on-surface">Nominal DP Wajib (Rp, 0 jika tidak wajib)</label>
-                <input type="number" disabled value="400000" class="mt-1 block w-full rounded-lg border border-outline-variant bg-surface-low px-3 py-2 text-sm">
+                <label for="garansi_nilai" class="block text-xs font-semibold text-on-surface">Masa Garansi</label>
+                <input id="garansi_nilai" name="garansi_nilai" type="number" min="0" value="{{ old('garansi_nilai', 30) }}" required class="mt-1 block w-full rounded-lg border border-outline-variant px-3 py-2 text-sm">
             </div>
             <div>
-                <label class="block text-xs font-semibold text-on-surface">Nominal Biaya Diagnosa (Rp, 0 jika tidak ada)</label>
-                <input type="number" disabled value="50000" class="mt-1 block w-full rounded-lg border border-outline-variant bg-surface-low px-3 py-2 text-sm">
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-                <label class="block text-xs font-semibold text-on-surface">Masa Garansi</label>
-                <input type="number" disabled value="30" class="mt-1 block w-full rounded-lg border border-outline-variant bg-surface-low px-3 py-2 text-sm">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-on-surface">Satuan Garansi</label>
-                <select disabled class="mt-1 block w-full rounded-lg border border-outline-variant bg-surface-low px-3 py-2 text-sm">
-                    <option>Hari</option>
-                    <option>Bulan</option>
+                <label for="garansi_satuan" class="block text-xs font-semibold text-on-surface">Satuan Garansi</label>
+                <select id="garansi_satuan" name="garansi_satuan" required class="mt-1 block w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm">
+                    <option value="hari" @selected(old('garansi_satuan') === 'hari')>Hari</option>
+                    <option value="bulan" @selected(old('garansi_satuan') === 'bulan')>Bulan</option>
                 </select>
             </div>
         </div>
 
         <div class="flex justify-end">
-            <button type="button" disabled class="px-5 py-2.5 rounded-lg bg-primary/50 text-on-primary text-sm font-semibold cursor-not-allowed">
-                Konfirmasi Diagnosa (Aktif Tahap 8)
+            <button type="submit" class="px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container">
+                Konfirmasi Diagnosa
             </button>
         </div>
-    </article>
+    </form>
 </x-teknisi-layout>

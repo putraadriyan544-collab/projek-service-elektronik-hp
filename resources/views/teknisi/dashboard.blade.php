@@ -16,6 +16,13 @@
                     </h2>
                     <p class="text-xs text-on-surface-variant">Keluhan: {{ $item->keluhan }}</p>
                 </div>
+                @if ($item->tahap === \App\Enums\TahapServis::Diagnosa)
+                    <div class="flex justify-end">
+                        <a href="{{ route('teknisi.servis.diagnosa', $item) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container">
+                            Kerjakan Diagnosa
+                        </a>
+                    </div>
+                @endif
             </article>
         @empty
             <div class="md:col-span-2 rounded-xl bg-white border border-outline-variant p-6 text-center text-sm text-on-surface-variant">

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Servis;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -10,26 +11,21 @@ class PelangganViewsPreviewTest extends TestCase
 {
     use RefreshDatabase;
 
-    /**
-     * @return array<int, string>
-     */
-    private function pelangganRoutes(): array
+    public function test_pelanggan_can_view_all_pelanggan_pages(): void
     {
-        return [
+        $pelanggan = User::factory()->pelanggan()->create();
+        $servis = Servis::factory()->diagnosa()->create(['pelanggan_id' => $pelanggan->id]);
+
+        $routes = [
             '/pelanggan/dashboard',
-            '/pelanggan/servis/diagnosa',
+            "/pelanggan/servis/{$servis->id}/diagnosa",
             '/pelanggan/servis/persetujuan',
             '/pelanggan/servis/perbaikan-qc',
             '/pelanggan/servis/penyerahan',
             '/pelanggan/servis/batal',
         ];
-    }
 
-    public function test_pelanggan_can_view_all_pelanggan_pages(): void
-    {
-        $pelanggan = User::factory()->pelanggan()->create();
-
-        foreach ($this->pelangganRoutes() as $uri) {
+        foreach ($routes as $uri) {
             $this->actingAs($pelanggan)->get($uri)->assertOk();
         }
     }
@@ -38,8 +34,18 @@ class PelangganViewsPreviewTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $teknisi = User::factory()->teknisi()->create();
+        $servis = Servis::factory()->diagnosa()->create();
 
-        foreach ($this->pelangganRoutes() as $uri) {
+        $routes = [
+            '/pelanggan/dashboard',
+            "/pelanggan/servis/{$servis->id}/diagnosa",
+            '/pelanggan/servis/persetujuan',
+            '/pelanggan/servis/perbaikan-qc',
+            '/pelanggan/servis/penyerahan',
+            '/pelanggan/servis/batal',
+        ];
+
+        foreach ($routes as $uri) {
             $this->actingAs($admin)->get($uri)->assertForbidden();
             $this->actingAs($teknisi)->get($uri)->assertForbidden();
         }

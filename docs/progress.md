@@ -10,7 +10,7 @@
 | Tahap 5 | Data utama | Selesai |
 | Tahap 6 | Fondasi servis | Selesai |
 | Tahap 7 | Penerimaan, struk, tracking | Selesai |
-| Tahap 8 | Diagnosa | Belum |
+| Tahap 8 | Diagnosa | Selesai |
 | Tahap 9 | Persetujuan, DP, stok, batal | Belum |
 | Tahap 10 | Perbaikan dan kerusakan | Belum |
 | Tahap 11 | QC, penyerahan, pembayaran | Belum |
@@ -22,6 +22,6 @@
 - **Audit Tahap 1–4B:** Tahap 1 sampai 4B ditandai `Selesai` berdasarkan pemeriksaan file, route, Blade, dan persetujuan `docs/erd.md`. Pada audit terakhir, `php artisan test` dan `npm run build` tidak dijalankan ulang (terakhir lulus saat penyelesaian Tahap 4 Kelompok 4: 44 test lulus, Vite build sukses).
 
 ## Catatan Penyesuaian Desain
-- **Tahap 8 (Proses Diagnosa):** Hapus opsi `"Tidak Membutuhkan Part"` (diagnosa wajib minimal 1 sparepart) dan tambahkan tombol/form **Batalkan Servis saat Diagnosa pertama** (biaya Rp0, alasan wajib, terpisah dari Hapus Struk soft delete).
+- **Tahap 8 (Proses Diagnosa):** Hapus opsi `"Tidak Membutuhkan Part"` (diagnosa wajib minimal 1 sparepart); Hapus Struk (soft delete) hanya saat Diagnosa pertama sebelum pernah sampai Persetujuan (tanpa tombol Batalkan Servis).
 - **Tahap 10 (Part Tambahan):** Pengajuan part tambahan dipindahkan ke **Teknisi** (dengan alasan di Perbaikan → isi part di Diagnosa), dengan keputusan **Admin dan Pelanggan** (termasuk tampilan di sisi Pelanggan).
 - **Laporan Kerusakan:** Tampilan 1 jenis sparepart per laporan kerusakan sudah sesuai desain saat ini.

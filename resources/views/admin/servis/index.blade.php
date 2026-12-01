@@ -46,8 +46,9 @@
                                 <x-status-badge variant="info" icon="info" :label="$servis->tahap->label()" />
                             </td>
                             <td class="px-4 py-3">{{ $servis->status_pembayaran->label() }}</td>
-                            <td class="px-4 py-3">
+                            <td class="px-4 py-3 space-x-2">
                                 <a href="{{ route('admin.servis.struk-awal', $servis) }}" class="text-xs font-semibold text-primary hover:underline">Struk Awal</a>
+                                <a href="{{ route('admin.servis.diagnosa', $servis) }}" class="text-xs font-semibold text-on-surface-variant hover:underline">Detail</a>
                             </td>
                         </tr>
                     @empty

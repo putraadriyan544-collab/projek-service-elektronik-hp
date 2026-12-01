@@ -23,7 +23,7 @@ class AdminViewsPreviewTest extends TestCase
             '/admin/servis',
             '/admin/servis/penerimaan',
             "/admin/servis/{$servis->id}/struk-awal",
-            '/admin/servis/diagnosa',
+            "/admin/servis/{$servis->id}/diagnosa",
             '/admin/servis/persetujuan',
             '/admin/servis/part-tambahan',
             '/admin/servis/perbaikan-qc',

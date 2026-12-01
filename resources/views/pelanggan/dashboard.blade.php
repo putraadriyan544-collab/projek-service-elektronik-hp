@@ -18,6 +18,11 @@
                     <p class="text-xs text-on-surface-variant">
                         Status Bayar: {{ $servis->status_pembayaran->label() }} • Est. Perbaikan: {{ $servis->estimasi_perbaikan_at?->format('d M Y') }}
                     </p>
+                    @if ($servis->tahap === \App\Enums\TahapServis::Diagnosa)
+                        <div class="flex justify-end">
+                            <a href="{{ route('pelanggan.servis.diagnosa', $servis) }}" class="text-xs font-semibold text-primary hover:underline">Lihat Detail</a>
+                        </div>
+                    @endif
                 </article>
             @empty
                 <div class="md:col-span-2 rounded-xl bg-white border border-outline-variant p-6 text-center text-sm text-on-surface-variant">

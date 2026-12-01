@@ -6,6 +6,7 @@ use App\Enums\TahapServis;
 use App\Http\Controllers\Controller;
 use App\Models\Servis;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ServisController extends Controller
@@ -28,6 +29,17 @@ class ServisController extends Controller
         return view('pelanggan.dashboard', [
             'servisAktif' => $servisAktif,
             'riwayatServis' => $riwayatServis,
+        ]);
+    }
+
+    public function showDiagnosa(Servis $servis): View
+    {
+        Gate::authorize('view', $servis);
+
+        $servis->load(['tipeHp.merk.platform']);
+
+        return view('pelanggan.servis.diagnosa', [
+            'servis' => $servis,
         ]);
     }
 }

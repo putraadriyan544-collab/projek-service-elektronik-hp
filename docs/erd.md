@@ -315,8 +315,7 @@ Menyimpan riwayat tiap pemeriksaan QC (item checklist QC tidak disimpan di datab
 | Kategori HP 3 tingkat; Merk bisa dinonaktifkan; penolakan penerimaan tidak disimpan | `platforms` → `merks.is_active` → `tipe_hps` |
 | Tracking Cepat Guest hanya kode service & tahap | Query public hanya memilih `kode_service` & `tahap` |
 | Diagnosa wajib minimal 1 sparepart; nominal DP wajib `> 0` & `<= total (part + jasa)` | Validasi Form Request & Service Diagnosa + `servis_parts` |
-| Pelanggan batal saat Diagnosa pertama (biaya Rp0, alasan wajib); tidak berlaku saat kembali karena part tambahan | `servis.sedang_part_tambahan === false`, `servis.tahap = 'batal'`, `alasan_batal`, `dibatalkan_oleh = 'pelanggan'` |
-| Hapus struk (soft delete) hanya Admin di Proses Diagnosa dengan alasan | `servis.deleted_at`, `alasan_hapus`, `dihapus_oleh_id`, Policy |
+| Hapus struk (soft delete) hanya Admin saat Diagnosa pertama sebelum pernah sampai Persetujuan (termasuk jika pelanggan batal pada masa ini); ditolak jika kembali karena part tambahan | `servis.deleted_at`, `alasan_hapus`, `dihapus_oleh_id`, `ServisPolicy@softDeleteStruk`, cek ulang di `DiagnosaServisService` |
 | Part tambahan diajukan Teknisi dengan alasan → Diagnosa → Persetujuan; persetujuan awal tetap tersimpan; tanpa DP/biaya diagnosa tambahan | `pengajuan_part_tambahans` + `servis_parts.pengajuan_part_tambahan_id` + `servis.sedang_part_tambahan` |
 | Syarat masuk Perbaikan (DP diterima jika wajib + semua part sudah dikeluarkan) | Service dalam `DB::transaction` + `lockForUpdate` |
 | Pelanggan tidak bisa batal setelah bayar DP | Pengecekan `servis.status_pembayaran !== 'dp'` & `pembayarans` |

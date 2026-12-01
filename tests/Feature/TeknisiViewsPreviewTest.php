@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Servis;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -10,26 +11,21 @@ class TeknisiViewsPreviewTest extends TestCase
 {
     use RefreshDatabase;
 
-    /**
-     * @return array<int, string>
-     */
-    private function teknisiRoutes(): array
+    public function test_teknisi_can_view_all_teknisi_pages(): void
     {
-        return [
+        $teknisi = User::factory()->teknisi()->create();
+        $servis = Servis::factory()->diagnosa()->create(['teknisi_id' => $teknisi->id]);
+
+        $routes = [
             '/teknisi/dashboard',
-            '/teknisi/servis/diagnosa',
+            "/teknisi/servis/{$servis->id}/diagnosa",
             '/teknisi/servis/persetujuan',
             '/teknisi/servis/perbaikan',
             '/teknisi/servis/qc-penyerahan',
             '/teknisi/laporan',
         ];
-    }
 
-    public function test_teknisi_can_view_all_teknisi_pages(): void
-    {
-        $teknisi = User::factory()->teknisi()->create();
-
-        foreach ($this->teknisiRoutes() as $uri) {
+        foreach ($routes as $uri) {
             $this->actingAs($teknisi)->get($uri)->assertOk();
         }
     }
@@ -38,8 +34,18 @@ class TeknisiViewsPreviewTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $pelanggan = User::factory()->pelanggan()->create();
+        $servis = Servis::factory()->diagnosa()->create();
 
-        foreach ($this->teknisiRoutes() as $uri) {
+        $routes = [
+            '/teknisi/dashboard',
+            "/teknisi/servis/{$servis->id}/diagnosa",
+            '/teknisi/servis/persetujuan',
+            '/teknisi/servis/perbaikan',
+            '/teknisi/servis/qc-penyerahan',
+            '/teknisi/laporan',
+        ];
+
+        foreach ($routes as $uri) {
             $this->actingAs($admin)->get($uri)->assertForbidden();
             $this->actingAs($pelanggan)->get($uri)->assertForbidden();
         }

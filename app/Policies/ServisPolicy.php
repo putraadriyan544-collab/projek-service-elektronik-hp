@@ -33,7 +33,15 @@ class ServisPolicy
 
     public function softDeleteStruk(User $user, Servis $servis): bool
     {
-        return $user->hasRole('admin') && $servis->tahap === TahapServis::Diagnosa;
+        if (! $user->hasRole('admin') || $servis->tahap !== TahapServis::Diagnosa || $servis->sedang_part_tambahan) {
+            return false;
+        }
+
+        if ($servis->pengajuanPartTambahans()->exists()) {
+            return false;
+        }
+
+        return ! $servis->tahapLogs()->where('ke_tahap', TahapServis::Persetujuan->value)->exists();
     }
 
     public function diagnosa(User $user, Servis $servis): bool
