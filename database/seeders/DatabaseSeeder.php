@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             AdminAwalSeeder::class,
             PengaturanPersentaseSeeder::class,
             PlatformSeeder::class,
+            DemoTokoSeeder::class,
         ]);
     }
 }
