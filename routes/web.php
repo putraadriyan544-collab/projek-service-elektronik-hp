@@ -12,9 +12,27 @@ Route::get('/dashboard', DashboardRedirectController::class)
     ->name('dashboard');
 
 Route::middleware(['auth', 'password.changed'])->group(function () {
-    Route::get('/admin/dashboard', fn () => view('admin.dashboard'))
-        ->middleware('role:admin')
-        ->name('admin.dashboard');
+    Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
+        Route::get('/dashboard', fn () => view('admin.dashboard'))->name('dashboard');
+
+        Route::prefix('servis')->name('servis.')->group(function () {
+            Route::get('/', fn () => view('admin.servis.index'))->name('index');
+            Route::get('/penerimaan', fn () => view('admin.servis.create'))->name('create');
+            Route::get('/struk-awal', fn () => view('admin.servis.struk-awal'))->name('struk-awal');
+            Route::get('/diagnosa', fn () => view('admin.servis.diagnosa'))->name('diagnosa');
+            Route::get('/persetujuan', fn () => view('admin.servis.persetujuan'))->name('persetujuan');
+            Route::get('/part-tambahan', fn () => view('admin.servis.part-tambahan'))->name('part-tambahan');
+            Route::get('/perbaikan-qc', fn () => view('admin.servis.perbaikan-qc'))->name('perbaikan-qc');
+            Route::get('/penyerahan', fn () => view('admin.servis.penyerahan'))->name('penyerahan');
+            Route::get('/batal', fn () => view('admin.servis.batal'))->name('batal');
+        });
+
+        Route::get('/akun', fn () => view('admin.akun.index'))->name('akun.index');
+        Route::get('/kategori-hp', fn () => view('admin.kategori-hp.index'))->name('kategori-hp.index');
+        Route::get('/stok-sparepart', fn () => view('admin.stok-sparepart.index'))->name('stok-sparepart.index');
+        Route::get('/laporan', fn () => view('admin.laporan.index'))->name('laporan.index');
+        Route::get('/pengaturan-persentase', fn () => view('admin.pengaturan.index'))->name('pengaturan.index');
+    });
 
     Route::get('/teknisi/dashboard', fn () => view('teknisi.dashboard'))
         ->middleware('role:teknisi')
